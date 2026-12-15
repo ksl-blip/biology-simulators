@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S3 E03 page 2 — lab bench walkthrough</title>
+<style>
+  :root{
+    --paper:#fbf7ec; --card:#fffdf7; --ink:#213230; --soft:#5c6b68;
+    --teal:#1d4b46; --teal2:#2f6f66; --mint:#9fc4b6; --mint-l:#e6f1ea;
+    --mustard:#c9a227; --mustard-l:#f7ecc8;
+    --coral:#b3402f; --coral-l:#fbe7e2;
+    --line:#e3dcc8; --line2:#efe9d8;
+    --shadow:0 1px 2px rgba(33,50,48,.05), 0 12px 28px -18px rgba(33,50,48,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Segoe UI",-apple-system,"Helvetica Neue","PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size:16px; line-height:1.62; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px 90px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    background:rgba(251,247,236,.94);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-in{max-width:860px;margin:0 auto;padding:9px 18px;display:flex;align-items:center;gap:12px}
+  .brand{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8b7f63;white-space:nowrap}
+  .dots{display:flex;gap:6px;margin-left:auto}
+  .dot{width:22px;height:6px;border-radius:3px;background:#ded6c1;border:0;padding:0;cursor:pointer;transition:background .25s, width .25s}
+  .dot.on{background:var(--teal2);width:32px}
+  .ring{width:38px;height:38px;flex:0 0 auto}
+  .ring circle{fill:none;stroke-width:4}
+  .ring .bg{stroke:#e6dfcc}
+  .ring .fg{stroke:var(--teal2);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.3,.8,.3,1)}
+  .pct{font-size:12px;font-weight:700;color:var(--teal)}
+  .langbtn{
+    border:1px solid var(--line);background:#fff;color:var(--teal);
+    font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer;transition:transform .15s;
+  }
+  .langbtn:active{transform:scale(.95)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:34px 0 6px}
+  .hero .tag{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#8b7f63}
+  .hero h1{font-size:34px;line-height:1.16;margin:10px 0 12px;letter-spacing:-.01em}
+  .hero p{margin:0;color:var(--soft);max-width:62ch}
+  .hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .pill{font-size:12.5px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--soft)}
+  .pill b{color:var(--teal)}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line2);border-radius:20px;
+    padding:24px 24px 22px;margin:18px 0;box-shadow:var(--shadow);
+    opacity:0;transform:translateY(14px);transition:opacity .5s, transform .5s;
+  }
+  .card.in{opacity:1;transform:none}
+  .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a0917a;margin-bottom:8px}
+  h2{font-size:23px;line-height:1.28;margin:0 0 10px;letter-spacing:-.01em}
+  h3{font-size:16px;margin:22px 0 8px}
+  .lead{color:var(--soft);margin:0 0 14px;max-width:64ch}
+  .hint{font-size:13.5px;color:#8a7c62;margin:6px 0 0}
+
+  .btn{
+    border:0;border-radius:12px;background:var(--teal);color:#fff;font:inherit;font-size:14.5px;
+    padding:10px 18px;cursor:pointer;transition:transform .12s, background .2s;font-weight:600;
+  }
+  .btn:hover{background:#173f3b}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--line)}
+  .btn.ghost:hover{background:#f6f2e6}
+  .btn.small{font-size:13px;padding:7px 13px;border-radius:10px}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+
+  .fb{font-size:14px;margin-top:12px;padding:11px 13px;border-radius:12px;background:#f3efe3;color:#354345}
+  .fb:empty{display:none}
+  .fb.ok{background:var(--mint-l);color:#1f574d}
+  .fb.bad{background:var(--coral-l);color:#8d2f20}
+
+  /* ---------- stage A: bench ---------- */
+  .bench{background:linear-gradient(#f4f7f3,#e9efe9);border:1px solid #dfe6dd;border-radius:16px;padding:6px 6px 0;margin-top:8px}
+  .bench svg{display:block;width:100%;height:auto}
+  .pressbtn{
+    position:absolute;right:10px;bottom:8px;font-size:12px;background:#fff;border:1px solid var(--line);
+    color:var(--teal);padding:5px 10px;border-radius:999px;cursor:pointer
+  }
+  .timeline{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .timeline input[type=range]{flex:1;accent-color:var(--teal2)}
+  .daylab{font-size:13px;font-weight:700;color:var(--teal);width:62px}
+  .readout{margin-top:12px;font-size:14.5px;background:#f6f2e6;border-radius:12px;padding:11px 13px;color:#3d4a47;min-height:46px}
+
+  /* ---------- stage B: table ---------- */
+  .tablebox{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px;background:#fff}
+  th,td{border-bottom:1px solid var(--line2);padding:6px 6px;text-align:center}
+  thead th{background:#f7f3e6;font-size:11.5px;font-weight:600;color:#6d6350;line-height:1.3;padding:8px 4px}
+  td.gname{font-weight:700;color:var(--teal);background:#faf8f0;font-size:12.5px;text-align:left;padding-left:10px}
+  td.tooth{color:#8a8272;font-size:12.5px}
+  td.mean{font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+  td.chg{font-weight:600;color:#8a5a3a;font-variant-numeric:tabular-nums}
+  tr.gA td.gname{background:#fdf1ee}
+  tr.gC td.gname{background:#f4f6ec}
+  tr.gD td.gname{background:#eef4f3}
+  .cell{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+    background:#fffdf7;font:inherit;font-weight:600;color:#b8ae95;cursor:pointer;
+    transition:background .18s, color .18s, transform .12s, border-color .18s;
+  }
+  .cell:hover{border-color:var(--mint)}
+  .cell.v{background:var(--mint-l);color:#1f574d;border-color:#bcdccf}
+  .cell.pop{animation:pop .22s ease}
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .footrow td{background:#f9f6ec;font-size:12.5px;font-weight:600;color:#5d5544;text-align:left}
+
+  /* ---------- stage C: graph builder ---------- */
+  .builder{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
+  .tray{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tok{
+    border:1px dashed #cfc6ac;background:#fffdf7;border-radius:999px;padding:7px 14px;
+    font:inherit;font-size:12.5px;letter-spacing:.01em;color:var(--teal);cursor:pointer;transition:all .18s;
+  }
+  .tok:hover{border-color:var(--teal2);background:#f4f8f5}
+  .tok.sel{background:var(--mustard-l);border:1px solid var(--mustard);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+  .tok.used{opacity:.32;text-decoration:line-through;pointer-events:none}
+  .axisrow{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;margin-top:10px}
+  .axlabel{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8b7f63}
+  .slot{
+    min-height:44px;border:1.5px dashed #cfc6ac;border-radius:12px;display:flex;align-items:center;
+    padding:8px 14px;font-size:13.5px;color:#a79c82;background:#fdfbf3;transition:all .2s;cursor:pointer;
+  }
+  .slot.over{border-color:var(--mustard);background:#fdf6dd}
+  .slot.filled{border-style:solid;border-color:#bcdccf;background:var(--mint-l);color:#1f574d;font-weight:600}
+  .slot.wrong{border-color:#e2b0a5;background:var(--coral-l);color:#8d2f20}
+  .chartframe{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 6px 2px}
+  .chartframe svg{display:block;width:100%;height:auto}
+  .stamp{
+    position:absolute;top:10px;right:12px;font-size:12px;font-weight:700;color:#1f574d;
+    background:#e4f2e8;border:1px solid #bcdccf;border-radius:999px;padding:3px 10px;
+    opacity:0;transform:translateY(-6px);transition:all .35s;
+  }
+  .stamp.on{opacity:1;transform:none}
+  .scalebox{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .scalebox input[type=range]{flex:1;accent-color:var(--coral)}
+  .scaleval{font-weight:700;color:var(--coral);width:38px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- stage D ---------- */
+  .chain{display:grid;gap:8px;margin-top:10px}
+  .step{
+    display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:center;
+    border:1px dashed #cfc6ac;border-radius:12px;padding:9px 12px;background:#fdfbf3;cursor:pointer;
+    font-size:13.5px;color:#a79c82;min-height:46px;transition:all .2s;
+  }
+  .step .n{width:24px;height:24px;border-radius:50%;background:#eee7d3;color:#8d8266;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .step.filled{border-style:solid;border-color:#bcdccf;background:var(--mint-l);color:#1f574d}
+  .step.filled .n{background:var(--teal2);color:#fff}
+  .step.correct{border-color:#8cc2a6;box-shadow:0 0 0 3px rgba(47,111,102,.12)}
+  .arrow{position:relative;height:22px;margin-left:16px;border-left:2px dashed #cfc6ac;transition:border-color .4s}
+  .arrow:after{content:"";position:absolute;left:-5px;bottom:-1px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid #cfc6ac;transition:border-top-color .4s}
+  .arrow.on{border-left-style:solid}
+  .arrow.on:after{border-top-color:var(--teal2)}
+  .arrow.on{border-color:var(--teal2);animation:dash .6s ease}
+  @keyframes dash{from{opacity:.2}to{opacity:1}}
+
+  .sugar{display:grid;gap:12px;margin-top:10px}
+  .switch{display:inline-flex;background:#efe9d6;border-radius:999px;padding:4px;gap:4px}
+  .switch button{border:0;background:transparent;font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer;color:#7b7059}
+  .switch button.on{background:#fff;color:var(--teal);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+  .sugarcanvas{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px}
+  .sugarcanvas svg{display:block;width:100%;height:auto}
+
+  /* ---------- stage E ---------- */
+  .limits{display:grid;gap:12px;margin-top:10px}
+  .limitcard{border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:#fff}
+  .limitcard h4{margin:0 0 8px;font-size:14.5px}
+  .slotline{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;margin-top:6px}
+  .slotline .axlabel{font-size:10.5px}
+  .slot.mini{min-height:40px;font-size:13px}
+
+  /* ---------- stage F ---------- */
+  .reminder{
+    background:linear-gradient(135deg,#7d2d1c,#a8402c);color:#fff;border-radius:14px;padding:14px 16px;
+    font-size:14.5px;line-height:1.55;box-shadow:0 10px 24px -16px rgba(125,45,28,.9)
+  }
+  .reminder b{color:#ffe8b8}
+  .checks{display:grid;gap:8px;margin-top:14px}
+  .check{
+    display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer;
+    text-align:left;font:inherit;font-size:14px;transition:all .2s;
+  }
+  .check .box{width:22px;height:22px;border:2px solid #cfc6ac;border-radius:7px;transition:all .2s;position:relative}
+  .check .m{font-size:12.5px;color:#8a8272;font-weight:700}
+  .check.done{background:var(--mint-l);border-color:#bcdccf}
+  .check.done .box{background:var(--teal2);border-color:var(--teal2)}
+  .check.done .box:after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .bar{height:8px;border-radius:99px;background:#eae3d0;overflow:hidden;margin-top:13px}
+  .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--teal2));transition:width .5s ease}
+
+  /* confetti */
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+  .confetti i{position:absolute;width:8px;height:12px;border-radius:2px;opacity:0;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{
+    0%{opacity:1;transform:translateY(-10px) rotate(0)}
+    100%{opacity:0;transform:translateY(70vh) rotate(420deg)}
+  }
+  .footer{text-align:center;color:#9a8f78;font-size:12px;margin:26px 0 0}
+  .rip{animation:ripple .62s ease-out}
+  @keyframes ripple{
+    0%{r:4;opacity:.95}
+    100%{r:46;opacity:0}
+  }
+  .pulse{animation:pulse .5s ease}
+  @keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+  @media print{.topbar{display:none}.card{opacity:1;transform:none;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-in">
+    <span class="brand tx" data-en="S3 E03 · page 2" data-zh="S3 E03 · 第二頁">S3 E03 · page 2</span>
+    <div class="dots" id="dots"></div>
+    <svg class="ring" viewBox="0 0 40 40" aria-hidden="true">
+      <circle class="bg" cx="20" cy="20" r="16"></circle>
+      <circle class="fg" id="ringFg" cx="20" cy="20" r="16" stroke-dasharray="100.5" stroke-dashoffset="100.5"></circle>
+    </svg>
+    <span class="pct" id="pct">0%</span>
+    <button class="langbtn" id="langBtn">中文</button>
+  </div>
+</div>
+<div class="wrap">
+<header class="hero">
+  <div class="tag tx" data-en="Lab report · page 2 · results and discussion" data-zh="實驗報告 · 第二頁 · 結果與討論">Lab report · page 2 · results and discussion</div>
+  <h1 class="tx" data-en="Six stations, one finished page 2" data-zh="六個站，完成第二頁">Six stations, one finished page 2</h1>
+  <p class="tx" data-en="This is the bench version: you press the teeth, rate them, build the chart and wire the explanation up by hand. Every station gives you something to copy into the report, but nothing here writes the report for you."
+     data-zh="這是「實驗枱」版本：你親手按牙齒、評分、砌圖表、接上解釋。每一站都給你一些可以抄進報告的東西，但這一頁不會替你寫報告。">This is the bench version: you press the teeth, rate them, build the chart and wire the explanation up by hand. Every station gives you something to copy into the report, but nothing here writes the report for you.</p>
+  <div class="meta">
+    <span class="pill"><b>12</b> <span class="tx" data-en="pig teeth" data-zh="隻豬牙齒">pig teeth</span></span>
+    <span class="pill"><b>4</b> <span class="tx" data-en="liquids" data-zh="種液體">liquids</span></span>
+    <span class="pill"><b>3</b> <span class="tx" data-en="days" data-zh="天">days</span></span>
+    <span class="pill"><b>35</b> <span class="tx" data-en="marks on page 2" data-zh="分在第二頁">marks on page 2</span></span>
+  </div>
+</header>
+
+<section class="card" id="s1" data-station="1">
+  <div class="eyebrow tx" data-en="Station 1 · press the tooth" data-zh="第 1 站 · 按牙齒">Station 1 · press the tooth</div>
+  <h2 class="tx" data-en="What one press of a fingertip can and cannot tell you" data-zh="指尖按一下，能告訴你甚麼、不能告訴你甚麼">What one press of a fingertip can and cannot tell you</h2>
+  <p class="lead tx" data-en="Same fingertip, same three seconds, same written anchors: 3 = will not give, 2 = sinks a little and leaves a faint print, 1 = sinks in and leaves a clear dent. Play the three days, then press a tooth yourself and watch the number the press earns."
+     data-zh="同一隻指尖、同樣三秒、同一套書面描述：3＝壓不下去、2＝略為下陷並留下淡印、1＝明顯下陷並留下凹印。先播放三天，再自己按一次，看那一下換來甚麼數字。">Same fingertip, same three seconds, same written anchors: 3 = will not give, 2 = sinks a little and leaves a faint print, 1 = sinks in and leaves a clear dent. Play the three days, then press a tooth yourself and watch the number the press earns.</p>
+
+  <div class="bench">
+    <svg viewBox="0 0 640 300" id="bench" role="img" aria-label="Two teeth soaking, rated by fingertip">
+      <!-- bench top -->
+      <rect x="0" y="276" width="640" height="10" fill="#d9cfb6"></rect>
+
+      <!-- beaker A -->
+      <path d="M62,84 L62,262 Q62,274 74,274 L246,274 Q258,274 258,262 L258,84" fill="#f7faf6" stroke="#b9ab86" stroke-width="2.4" stroke-linecap="round"></path>
+      <clipPath id="clipA"><path d="M64,86 L64,262 Q64,272 74,272 L246,272 Q256,272 256,262 L256,86 Z"></path></clipPath>
+      <g clip-path="url(#clipA)">
+        <rect id="liqA" x="64" y="122" width="192" height="150" fill="#f6e3b6" opacity="0.85"></rect>
+        <rect x="64" y="122" width="192" height="4" fill="#e8cf94"></rect>
+        <rect x="120" y="152" width="80" height="100" rx="13" fill="#f8f2df" stroke="#cdbb92" stroke-width="2"></rect>
+        <rect id="erodeA" x="120" y="152" width="80" height="0" fill="#ddc79b" opacity="0.8"></rect>
+        <path id="raggedA" d="" fill="none" stroke="#b3402f" stroke-width="1.6" stroke-dasharray="4 3" opacity="0"></path>
+        <path id="dentA" d="" fill="none" stroke="#b3402f" stroke-width="2" opacity="0"></path>
+        <rect id="liqTopA" x="64" y="122" width="192" height="0" fill="none"></rect>
+      </g>
+      <text x="161" y="294" text-anchor="middle" font-size="12.5" fill="#8a5a2a" id="labA">White vinegar</text>
+
+      <!-- beaker B -->
+      <path d="M382,84 L382,262 Q382,274 394,274 L566,274 Q578,274 578,262 L578,84" fill="#f7faf6" stroke="#b9ab86" stroke-width="2.4" stroke-linecap="round"></path>
+      <clipPath id="clipB"><path d="M384,86 L384,262 Q384,272 394,272 L566,272 Q576,272 576,262 L576,86 Z"></path></clipPath>
+      <g clip-path="url(#clipB)">
+        <rect id="liqB" x="384" y="122" width="192" height="150" fill="#e2eef1" opacity="0.9"></rect>
+        <rect x="384" y="122" width="192" height="4" fill="#cfe0e5"></rect>
+        <rect x="440" y="152" width="80" height="100" rx="13" fill="#f8f2df" stroke="#cdbb92" stroke-width="2"></rect>
+        <rect id="erodeB" x="440" y="152" width="80" height="0" fill="#ddc79b" opacity="0"></rect>
+        <path id="dentB" d="" fill="none" stroke="#0f6b6b" stroke-width="2" opacity="0"></path>
+      </g>
+      <text x="481" y="294" text-anchor="middle" font-size="12.5" fill="#0f6b6b" id="labB">Distilled water</text>
+
+      <!-- fingertips -->
+      <g id="tipA" style="transition:transform .42s cubic-bezier(.4,0,.4,1)" transform="translate(0,0)">
+        <path d="M161,4 q15,0 15,17 l0,26 q0,10 -15,10 q-15,0 -15,-10 l0,-26 q0,-17 15,-17 z" fill="#f4d7c2" stroke="#d9a888" stroke-width="2"></path>
+        <ellipse cx="161" cy="52" rx="15" ry="7" fill="#eec8ae" stroke="#d9a888" stroke-width="2"></ellipse>
+      </g>
+      <g id="tipB" style="transition:transform .42s cubic-bezier(.4,0,.4,1)" transform="translate(0,0)">
+        <path d="M481,4 q15,0 15,17 l0,26 q0,10 -15,10 q-15,0 -15,-10 l0,-26 q0,-17 15,-17 z" fill="#f4d7c2" stroke="#d9a888" stroke-width="2"></path>
+        <ellipse cx="481" cy="52" rx="15" ry="7" fill="#eec8ae" stroke="#d9a888" stroke-width="2"></ellipse>
+      </g>
+      <circle id="ripA" cx="161" cy="154" r="4" fill="none" stroke="#b3402f" stroke-width="2" opacity="0"></circle>
+      <circle id="ripB" cx="481" cy="154" r="4" fill="none" stroke="#0f6b6b" stroke-width="2" opacity="0"></circle>
+
+      <!-- rating badges -->
+      <g id="rateWrapA">
+        <rect x="192" y="88" width="58" height="28" rx="9" fill="#fffdf7" stroke="#e3dcc8" stroke-width="2"></rect>
+        <text id="rateA" x="221" y="108" text-anchor="middle" font-size="16" font-weight="700" fill="#8a5a2a">3</text>
+      </g>
+      <g id="rateWrapB">
+        <rect x="512" y="88" width="58" height="28" rx="9" fill="#fffdf7" stroke="#e3dcc8" stroke-width="2"></rect>
+        <text id="rateB" x="541" y="108" text-anchor="middle" font-size="16" font-weight="700" fill="#0f6b6b">3</text>
+      </g>
+
+      <!-- titles -->
+      <text x="221" y="80" text-anchor="middle" font-size="9.5" fill="#a0917a" id="lblRateA">rating</text>
+      <text x="541" y="80" text-anchor="middle" font-size="9.5" fill="#a0917a" id="lblRateB">rating</text>
+    </svg>
+  </div>
+
+  <div class="timeline">
+    <button class="btn small tx" id="playBtn" data-en="Play 3 days" data-zh="播放三天">Play 3 days</button>
+    <input type="range" id="daySlider" min="0" max="3" step="0.02" value="0" aria-label="day">
+    <span class="daylab" id="dayLab">Day 0.0</span>
+  </div>
+  <div class="readout" id="dayText"></div>
+
+  <div class="btnrow">
+    <button class="btn ghost small tx" id="pressA" data-en="Press the vinegar tooth" data-zh="按白醋那隻牙">Press the vinegar tooth</button>
+    <button class="btn ghost small tx" id="pressB" data-en="Press the water tooth" data-zh="按水那隻牙">Press the water tooth</button>
+    <span class="hint tx" data-en="A press is a measurement: it only tells you what the surface does under your fingertip." data-zh="按壓是一種量度：它只告訴你表面在指尖下會怎樣。">A press is a measurement: it only tells you what the surface does under your fingertip.</span>
+  </div>
+  <div class="fb" id="pressFb"></div>
+</section>
+<section class="card" id="s2" data-station="2">
+  <div class="eyebrow tx" data-en="Station 2 · record the twelve ratings" data-zh="第 2 站 · 記錄十二個評分">Station 2 · record the twelve ratings</div>
+  <h2 class="tx" data-en="Tap a cell: 3, 2, 1, blank. The means look after themselves." data-zh="點一下格子：3、2、1、空白。平均會自動算好。">Tap a cell: 3, 2, 1, blank. The means look after themselves.</h2>
+  <p class="lead tx" data-en="Each tooth was rated at three points on day 0 and three points on day 3. Tap to cycle the value; the row mean, the group mean and the change from day 0 to day 3 update as you go. The change column is what your trend paragraph will quote, so make it right here once."
+     data-zh="每隻牙齒在第 0 天與第 3 天各有三個評分點。點格子循環取值；每隻的平均、每組的平均、以及第 0 天到第 3 天的變化都會即時更新。趨勢段引用的就是「變化」這一欄，所以在這裡先算對一次。">Each tooth was rated at three points on day 0 and three points on day 3. Tap to cycle the value; the row mean, the group mean and the change from day 0 to day 3 update as you go. The change column is what your trend paragraph will quote, so make it right here once.</p>
+
+  <div class="btnrow" style="margin-top:0">
+    <button class="btn ghost small tx" id="loadDemo" data-en="Load demonstration data" data-zh="載入示範數據">Load demonstration data</button>
+    <button class="btn ghost small tx" id="clearTbl" data-en="Clear all" data-zh="全部清除">Clear all</button>
+    <button class="btn ghost small tx" id="copyBtn" data-en="Copy as text for the report" data-zh="複製成文字帶進報告">Copy as text for the report</button>
+  </div>
+
+  <div class="tablebox">
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th rowspan="2" style="width:52px" class="tx" data-en="Group" data-zh="組別">Group</th>
+          <th rowspan="2" style="width:48px" class="tx" data-en="Tooth" data-zh="牙齒">Tooth</th>
+          <th colspan="3" class="tx" data-en="Day 0" data-zh="第 0 天">Day 0</th>
+          <th rowspan="2" style="width:56px" class="tx" data-en="Mean 0" data-zh="平均 0">Mean 0</th>
+          <th colspan="3" class="tx" data-en="Day 3" data-zh="第 3 天">Day 3</th>
+          <th rowspan="2" style="width:56px" class="tx" data-en="Mean 3" data-zh="平均 3">Mean 3</th>
+          <th rowspan="2" style="width:58px" class="tx" data-en="Change" data-zh="變化">Change</th>
+        </tr>
+        <tr>
+          <th>P1</th><th>P2</th><th>P3</th><th>P1</th><th>P2</th><th>P3</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+      <tfoot id="tfoot"></tfoot>
+    </table>
+  </div>
+
+  <p class="hint tx" data-en="Ratings are whole numbers 3, 2, 1. A mean such as 2.3 is built from whole-number ratings — that is expected, not an error. The change is negative when the surface softened, so say 'fell by 2.0 rating points', not 'minus two'."
+     data-zh="評分是整數 3、2、1。像 2.3 這種平均由整數評分算出——是正常的，不是錯誤。表面變軟時變化是負數，所以要寫「下降 2.0 個評分級」，不要寫「負二」。">Ratings are whole numbers 3, 2, 1. A mean such as 2.3 is built from whole-number ratings — that is expected, not an error. The change is negative when the surface softened, so say "fell by 2.0 rating points", not "minus two".</p>
+  <div class="reminder" style="margin-top:14px">
+    <span class="tx" data-en="Rule for the whole page: nothing you type here is the report. Copy the numbers across, but the sentences must be yours — that is what the marker is marking."
+          data-zh="整頁的規矩：你在這裡打的東西不是報告本身。數字可以抄過去，但句子必須是你自己的——評卷員評的就是這點。">Rule for the whole page: nothing you type here is the report. Copy the numbers across, but the sentences must be yours — that is what the marker is marking.</span>
+  </div>
+  <div class="fb" id="tblFb"></div>
+  <div id="copyWrap" style="display:none;margin-top:10px">
+    <textarea id="copyArea" style="width:100%;height:120px;font-family:Consolas,monospace;font-size:12px;border:1px solid #e3dcc8;border-radius:10px;padding:10px"></textarea>
+  </div>
+</section>
+<section class="card" id="s3" data-station="3">
+  <div class="eyebrow tx" data-en="Station 3 · build the chart" data-zh="第 3 站 · 砌出圖表">Station 3 · build the chart</div>
+  <h2 class="tx" data-en="Drag the right pieces onto the frame — the bars draw themselves" data-zh="把正確的零件放上框架——柱會自己畫出來">Drag the right pieces onto the frame — the bars draw themselves</h2>
+  <p class="lead tx" data-en="Tap a chart type, then tap a label and tap the axis it belongs to. When the three pieces are right, the frame stamps itself and the bars grow from your table. Then move the scale and watch the same data turn dramatic."
+     data-zh="先點一種圖種，再點一個標籤、然後點它所屬的軸。三件都對，框架就會蓋章，柱會由你的表格長出來。之後移動比例，看同一組數據變得戲劇化。">Tap a chart type, then tap a label and tap the axis it belongs to. When the three pieces are right, the frame stamps itself and the bars grow from your table. Then move the scale and watch the same data turn dramatic.</p>
+
+  <h3 class="tx" data-en="A · Pick the type" data-zh="A · 選圖種">A · Pick the type</h3>
+  <div class="tray" id="typeTray"></div>
+
+  <h3 class="tx" data-en="B · Name the axes" data-zh="B · 為兩軸命名">B · Name the axes</h3>
+  <div class="tray" id="labelTray"></div>
+  <div class="axisrow">
+    <span class="axlabel tx" data-en="Vertical" data-zh="縱軸">Vertical</span>
+    <div class="slot" id="slotY" tabindex="0"><span class="tx" data-en="tap to place a label" data-zh="點一下放標籤">tap to place a label</span></div>
+  </div>
+  <div class="axisrow">
+    <span class="axlabel tx" data-en="Horizontal" data-zh="橫軸">Horizontal</span>
+    <div class="slot" id="slotX" tabindex="0"><span class="tx" data-en="tap to place a label" data-zh="點一下放標籤">tap to place a label</span></div>
+  </div>
+
+  <h3 class="tx" data-en="C · The frame" data-zh="C · 框架">C · The frame</h3>
+  <div class="chartframe">
+    <span class="stamp" id="stamp">✔ ready to copy</span>
+    <svg id="chart" viewBox="0 0 560 320" role="img" aria-label="Chart built from the results table"></svg>
+  </div>
+
+  <div class="scalebox">
+    <span class="tx" style="font-size:13px;color:#8b7f63" data-en="Vertical axis starts at" data-zh="縱軸起點">Vertical axis starts at</span>
+    <input type="range" id="axisSlider" min="0" max="2.5" step="0.05" value="0">
+    <span class="scaleval" id="axisVal">0.0</span>
+  </div>
+  <div class="fb" id="graphFb"></div>
+  <div class="fb" id="graphChk"></div>
+</section>
+<section class="card" id="s4" data-station="4">
+  <div class="eyebrow tx" data-en="Station 4 · explain the numbers" data-zh="第 4 站 · 解釋數字">Station 4 · explain the numbers</div>
+  <h2 class="tx" data-en="Wire up the cause, then test it on the sugar beaker" data-zh="把因果接起來，再用糖那個燒杯檢驗">Wire up the cause, then test it on the sugar beaker</h2>
+  <p class="lead tx" data-en="The marker wants a chain, not a list: each step has to cause the next one, and the last step has to land on the thing you measured. Tap a step, then a numbered slot. Arrows appear when the chain is right."
+     data-zh="評卷員要的是鏈條，不是清單：每一步要引起下一步，最後一步要落在你真正量度到的東西。點一個步驟，再點一個號碼位。接對了箭頭會出現。">The marker wants a chain, not a list: each step has to cause the next one, and the last step has to land on the thing you measured. Tap a step, then a numbered slot. Arrows appear when the chain is right.</p>
+
+  <div class="tray" id="stepPool"></div>
+  <div class="chain" id="chainHost"></div>
+  <div class="fb" id="chainFb"></div>
+
+  <h3 class="tx" data-en="Why did the sugar solution hardly change?" data-zh="為甚麼糖溶液幾乎沒變？">Why did the sugar solution hardly change?</h3>
+  <p class="lead tx" data-en="Flip the switch. The beaker is not a mouth — the difference is the bacteria that turn sugar into acid, and no bacterium came with your tooth."
+     data-zh="切換一下。燒杯不是口腔——差別在於把糖變成酸的細菌，而你的牙齒沒有帶著細菌。">Flip the switch. The beaker is not a mouth — the difference is the bacteria that turn sugar into acid, and no bacterium came with your tooth.</p>
+
+  <div class="sugarcanvas">
+    <svg viewBox="0 0 560 260" id="sugarScene" role="img" aria-label="Sugar solution in a beaker, with and without plaque bacteria">
+      <rect x="60" y="30" width="200" height="200" rx="10" fill="#f7faf6" stroke="#b9ab86" stroke-width="2.4"></rect>
+      <rect x="62" y="86" width="196" height="142" fill="#eef2ec"></rect>
+      <rect x="128" y="120" width="64" height="86" rx="11" fill="#f8f2df" stroke="#cdbb92" stroke-width="2"></rect>
+
+      <!-- sugar crystals -->
+      <g id="sugarG" fill="#fffdf7" stroke="#c9a227" stroke-width="1.4">
+        <rect x="80" y="196" width="9" height="9" rx="1.5" transform="rotate(12 84 200)"></rect>
+        <rect x="98" y="204" width="8" height="8" rx="1.5" transform="rotate(-14 102 208)"></rect>
+        <rect x="116" y="196" width="9" height="9" rx="1.5" transform="rotate(20 120 200)"></rect>
+        <rect x="196" y="200" width="8" height="8" rx="1.5" transform="rotate(-8 200 204)"></rect>
+        <rect x="214" y="192" width="9" height="9" rx="1.5" transform="rotate(16 218 196)"></rect>
+        <rect x="232" y="204" width="8" height="8" rx="1.5" transform="rotate(-18 236 208)"></rect>
+      </g>
+      <!-- bacteria -->
+      <g id="bugG" opacity="0" fill="#7d2d1c">
+        <ellipse cx="88" cy="150" rx="5" ry="3"></ellipse>
+        <ellipse cx="110" cy="132" rx="5" ry="3"></ellipse>
+        <ellipse cx="206" cy="140" rx="5" ry="3"></ellipse>
+        <ellipse cx="228" cy="160" rx="5" ry="3"></ellipse>
+        <ellipse cx="96" cy="176" rx="5" ry="3"></ellipse>
+        <ellipse cx="220" cy="180" rx="5" ry="3"></ellipse>
+      </g>
+      <!-- acid -->
+      <g id="acidG" opacity="0" fill="none" stroke="#b3402f" stroke-width="1.6">
+        <path d="M86,112 l0,10 M96,104 l0,10 M106,116 l0,10 M202,110 l0,10 M212,102 l0,10 M222,118 l0,10"></path>
+      </g>
+      <!-- tooth surface damage -->
+      <path id="sugarDent" d="M128,120 q16,16 32,0 q16,16 32,0" fill="none" stroke="#b3402f" stroke-width="2.2" opacity="0"></path>
+
+      <!-- pH meter -->
+      <g id="phMeter">
+        <rect x="330" y="60" width="190" height="130" rx="14" fill="#fffdf7" stroke="#e3dcc8" stroke-width="2"></rect>
+        <text x="425" y="84" text-anchor="middle" font-size="11" fill="#8b7f63">pH</text>
+        <path d="M356,160 A70,70 0 0 1 494,160" fill="none" stroke="#e6dfcc" stroke-width="8" stroke-linecap="round"></path>
+        <path d="M356,160 A70,70 0 0 1 425,90" fill="none" stroke="#b3402f" stroke-width="0"></path>
+        <line id="phNeedle" x1="425" y1="160" x2="425" y2="98" stroke="#1d4b46" stroke-width="3" stroke-linecap="round" style="transition:transform .8s cubic-bezier(.3,.8,.3,1);transform:rotate(0deg);transform-origin:425px 160px"></line>
+        <circle cx="425" cy="160" r="5" fill="#1d4b46"></circle>
+        <text id="phVal" x="425" y="186" text-anchor="middle" font-size="20" font-weight="700" fill="#1d4b46">7.0</text>
+        <text x="425" y="205" text-anchor="middle" font-size="10.5" fill="#8b7f63" id="phCap">neutral</text>
+        <text id="sugarRate" x="425" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="#0f6b6b">rating 3</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="btnrow">
+    <div class="switch" id="modeSwitch">
+      <button data-mode="beaker" class="on tx" data-en="In the beaker" data-zh="在燒杯中">In the beaker</button>
+      <button data-mode="mouth" class="tx" data-en="In a mouth" data-zh="在口腔中">In a mouth</button>
+    </div>
+    <button class="btn small tx" id="sugarPlay" data-en="Run it" data-zh="切換情境">Run it</button>
+  </div>
+  <div class="readout" id="sugarText"></div>
+
+  <h3 class="tx" data-en="One more question the marker will ask" data-zh="評卷員還會問的一題">One more question the marker will ask</h3>
+  <div id="sodaQ"></div>
+</section>
+<section class="card" id="s5" data-station="5">
+  <div class="eyebrow tx" data-en="Station 5 · limits, impact, fix" data-zh="第 5 站 · 限制、影響、改善">Station 5 · limits, impact, fix</div>
+  <h2 class="tx" data-en="Ten marks for honesty — but honesty with consequences" data-zh="十分給坦白——但要是講得出後果的坦白">Ten marks for honesty — but honesty with consequences</h2>
+  <p class="lead tx" data-en="A limit on its own earns nothing. For each of the four limits, choose what it does to your numbers and which change would actually fix it. Tap a chip, then tap the slot it belongs to."
+     data-zh="只寫限制本身不得分。四項限制，各要選出它對你的數字做了甚麼，以及哪一個改動才真的解決它。點一個標籤，再點它所屬的空位。">A limit on its own earns nothing. For each of the four limits, choose what it does to your numbers and which change would actually fix it. Tap a chip, then tap the slot it belongs to.</p>
+
+  <h3 class="tx" data-en="What each limit does to your results" data-zh="每項限制對你的結果做了甚麼">What each limit does to your results</h3>
+  <div class="tray" id="impactPool"></div>
+
+  <h3 class="tx" data-en="The change that fixes it" data-zh="真正解決它的改動">The change that fixes it</h3>
+  <div class="tray" id="fixPool"></div>
+
+  <div class="limits" id="limitHost"></div>
+  <div class="btnrow">
+    <button class="btn small tx" id="limitCheck" data-en="Check my four chains" data-zh="檢查我的四條鏈">Check my four chains</button>
+    <button class="btn ghost small tx" id="limitReset" data-en="Reset" data-zh="重設">Reset</button>
+  </div>
+  <div class="fb" id="limitFb"></div>
+</section>
+<section class="card" id="s6" data-station="6">
+  <div class="eyebrow tx" data-en="Station 6 · hand-in check" data-zh="第 6 站 · 交卷檢查">Station 6 · hand-in check</div>
+  <h2 class="tx" data-en="Tick it off, then summarise it in your own words" data-zh="逐項打勾，然後用自己的話總結">Tick it off, then summarise it in your own words</h2>
+
+  <div class="reminder">
+    <b class="tx" data-en="Non-negotiable:" data-zh="不可省的一步：">Non-negotiable:</b>
+    <span class="tx" data-en="before you hand in, close this page and summarise page 2 in four sentences of your own — what the numbers did, why, how far they can be trusted, and what you would change. Write that summary into the report. Tables and graphs with no summary are data, not a report."
+          data-zh="交卷之前，關掉這一頁，用你自己的四句話總結第二頁——數字做了甚麼、為甚麼、可以信到哪裡、你會改甚麼。把這段摘要寫進報告。只有表格和圖表而沒有摘要，是數據，不是報告。">before you hand in, close this page and summarise page 2 in four sentences of your own — what the numbers did, why, how far they can be trusted, and what you would change. Write that summary into the report. Tables and graphs with no summary are data, not a report.</span>
+  </div>
+
+  <div class="checks" id="checkHost"></div>
+  <div class="bar"><span id="cbar"></span></div>
+  <div class="fb" id="finalFb"></div>
+</section>
+
+<p class="footer tx" data-en="S3 E03 · page 2 bench walkthrough · original teaching material, no student data collected"
+   data-zh="S3 E03 · 第二頁實驗枱版 · 原創教學材料，不收集學生資料">S3 E03 · page 2 bench walkthrough · original teaching material, no student data collected</p>
+</div>
+<div class="confetti" id="confetti"></div>
+<script>
+(function () {
+  "use strict";
+
+  var LANG = "en";
+  try { localStorage.removeItem("s3e03-p2b-lang"); } catch (e) { }
+
+  var T = {
+    en: {
+      ready: "Right — ", not: "Not yet — ", fillFirst: "Fill the table first (Station 2) — the chart and the chain both read from it.",
+      graphOk: "Chart type, both axis labels and a scale from 0 — this is the version to paste into the report.",
+      scaleWarn: "The axis now starts at ", scaleWarn2: ", not 0. Same two-point gap, but it fills the whole frame: a truncated axis exaggerates without changing a single number.",
+      lineWarn: "A line joins the four liquids into a continuum, so a reader can take a value for 'half vinegar' — a treatment you never ran.",
+      pieWarn: "A pie needs parts that add up to a meaningful whole. 3 + 2.3 + 2.7 + 3.0 is not a whole; it is four unrelated ratings.",
+      axisY: "The vertical axis must name the mean rating and its scale; 'mm' is wrong because no rule was used.",
+      axisX: "The horizontal axis must name the independent variable — the liquid.",
+      copied: "Copied as tab-separated text — paste it into your table, then add the units and the caption yourself.",
+      chainOk: "That is the chain: acid arrives, mineral dissolves, the surface softens, the same fingertip reads lower.",
+      chainBad: "Some steps are in the wrong position: the fingertip can only report a change that has already happened in the enamel.",
+      limitOk: "All eight matched.", limitBad: "Matched so far: ",
+      demo: "Demonstration data loaded — these are teaching numbers, not a prediction of your results.",
+      cleared: "Table cleared.",
+      filled: "Cells filled: ",
+      of: " of 72",
+      pressA: "Vinegar tooth, day ", pressB: "Water tooth, day ",
+      score: "rating ",
+      mouthOn: "Sugar plus plaque bacteria: the bacteria ferment the sugar into acid, the pH falls and the surface softens — that is what happens in a mouth.",
+      mouthOff: "Sugar alone in a beaker: no bacteria, so no fermentation, no acid, and the rating does not move. Your sugar group is the evidence for that.",
+      finalOk: "Page 2 complete — 35 marks ticked. Now close the page and write the summary in the report.",
+      finalMid: "marks ticked: "
+    },
+    zh: {
+      ready: "正確——", not: "還未對——", fillFirst: "先填好表格（第 2 站）——圖表和鏈條都要讀它。",
+      graphOk: "圖種、兩軸標籤、由 0 開始的比例都對——這一版可以直接貼進報告。",
+      scaleWarn: "縱軸現在由 ", scaleWarn2: " 開始，不是 0。同樣是兩個評分級的差距，但佔滿整個框架：截斷的軸不用改任何數字就造成誇大。",
+      lineWarn: "折線把四種液體連成連續體，讀者可以讀出「半份白醋」——你從未做過的處理。",
+      pieWarn: "圓餅圖需要各部分相加成有意義的整體。3 + 2.3 + 2.7 + 3.0 不是整體，只是四個無關的評分。",
+      axisY: "縱軸要寫出平均評分與其尺度；寫「mm」是錯的，因為沒有用直尺。",
+      axisX: "橫軸要寫出獨立變項——液體。",
+      copied: "已複製成以 Tab 分隔的文字——貼進你的表格後，記得自己補上單位與說明。",
+      chainOk: "這就是鏈條：酸到達、礦物質溶解、表面變軟、同一隻指尖讀到更低。",
+      chainBad: "有些步驟放錯位：指尖只能報告牙釉質已經發生的變化。",
+      limitOk: "八項全部配對正確。", limitBad: "暫時配對正確：",
+      demo: "已載入示範數據——這是教學數字，不是你結果的預測。",
+      cleared: "表格已清空。",
+      filled: "已填格數：", of: " / 72",
+      pressA: "白醋那隻牙，第 ", pressB: "水那隻牙，第 ",
+      score: "評分 ",
+      mouthOn: "糖加上牙菌膜細菌：細菌把糖發酵成酸，pH 下降，表面變軟——這才是口腔裡發生的事。",
+      mouthOff: "燒杯裡單是糖：沒有細菌，就沒有發酵、沒有酸，評分不會動。你的糖組就是這件事的證據。",
+      finalOk: "第二頁完成——35 分全部打勾。現在關掉這一頁，把摘要寫進報告。",
+      finalMid: "已打勾分數："
+    }
+  };
+  function t(k) { return T[LANG][k]; }
+
+  var GROUPS = [
+    { key: "A", en: "White vinegar", zh: "白醋" },
+    { key: "B", en: "Cola-type soft drink", zh: "可樂類汽水" },
+    { key: "C", en: "10% sugar solution", zh: "10% 糖溶液" },
+    { key: "D", en: "Distilled water · control", zh: "蒸餾水 · 對照" }
+  ];
+
+  var DATA = [];
+  function blank() {
+    DATA = [];
+    for (var g = 0; g < 4; g++) {
+      DATA.push({ d0: [[null, null, null], [null, null, null], [null, null, null]],
+                  d3: [[null, null, null], [null, null, null], [null, null, null]] });
+    }
+  }
+  blank();
+
+  var DEMO = {
+    d0: [[3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 3, 3]],
+    d3: [[1, 1, 1], [2, 2, 3], [3, 3, 3], [3, 3, 3]]
+  };
+  /* group C: 3,2,3 / 3,2,3 / 3,2,3 -> mean 2.67 ; group B -> 2.33 */
+  var DEMO_C = [[3, 2, 3], [3, 2, 3], [3, 2, 3]];
+  var DEMO_B = [[2, 2, 3], [2, 2, 3], [2, 2, 3]];
+
+  function mean(arr) {
+    var s = 0, n = 0;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] !== null && arr[i] !== undefined && !isNaN(arr[i])) { s += arr[i]; n++; }
+    }
+    return n === 0 ? null : s / n;
+  }
+  function gMean(g, day) {
+    var a = [];
+    for (var i = 0; i < 3; i++) {
+      var row = DATA[g][day === 0 ? "d0" : "d3"][i];
+      for (var p = 0; p < 3; p++) { if (row[p] !== null) { a.push(row[p]); } }
+    }
+    return mean(a);
+  }
+  function fmt(v) { return (v === null || v === undefined || isNaN(v)) ? "—" : v.toFixed(1); }
+
+  function applyStatic() {
+    var n = document.getElementsByClassName("tx");
+    for (var i = 0; i < n.length; i++) {
+      var v = n[i].getAttribute("data-" + LANG);
+      if (v !== null) { n[i].innerHTML = v; }
+    }
+    document.getElementById("langBtn").textContent = LANG === "en" ? "中文" : "EN";
+    document.documentElement.lang = LANG === "en" ? "en" : "zh-Hant";
+  }
+
+  /* ================= station 1 ================= */
+  var DAY = 0, playing = false;
+
+  function rateFor(day) { var d = Math.round(day); return d >= 3 ? 1 : (d === 2 ? 2 : 3); }
+
+  function ragged(depth) {
+    var y = 152 + depth, d = "M120," + y.toFixed(1), x = 120;
+    var k = 0;
+    while (x < 200) {
+      var nx = Math.min(200, x + 10);
+      var dy = (k % 2 === 0 ? 1 : -1) * (2 + (depth / 26) * 7);
+      d += " Q" + ((x + nx) / 2).toFixed(1) + "," + (y + dy).toFixed(1) + " " + nx.toFixed(1) + "," + y.toFixed(1);
+      x = nx; k++;
+    }
+    return d;
+  }
+
+  function renderDay() {
+    var D = DAY;
+    var depth = (D / 3) * 26;
+    var eA = document.getElementById("erodeA");
+    if (eA) { eA.setAttribute("height", depth.toFixed(1)); }
+    var rg = document.getElementById("raggedA");
+    if (rg) {
+      rg.setAttribute("d", ragged(depth));
+      rg.setAttribute("opacity", (D / 3 * 0.85).toFixed(2));
+    }
+    var eB = document.getElementById("erodeB");
+    if (eB) { eB.setAttribute("height", "0"); eB.setAttribute("opacity", "0"); }
+
+    var rA = document.getElementById("rateA");
+    var rB = document.getElementById("rateB");
+    if (rA) { rA.textContent = String(rateFor(D)); }
+    if (rB) { rB.textContent = "3"; }
+
+    var lab = document.getElementById("dayLab");
+    if (lab) { lab.textContent = LANG === "en" ? "Day " + D.toFixed(1) : "第 " + D.toFixed(1) + " 天"; }
+
+    var tx = document.getElementById("dayText");
+    if (!tx) { return; }
+    var d = Math.round(D);
+    var m;
+    if (d === 0) {
+      m = LANG === "en"
+        ? "Day 0 · both teeth resist the fingertip, both rated 3. This is the baseline that opens your table."
+        : "第 0 天 · 兩隻牙齒都頂得住指尖，都是 3。這就是你表格開頭的基準。";
+    } else if (d === 1) {
+      m = LANG === "en"
+        ? "Day 1 · the vinegar tooth still rates 3. Acid has started taking mineral, but not enough for a fingertip to feel — which is exactly why the rating cannot resolve day 1."
+        : "第 1 天 · 白醋那隻仍然是 3。酸已開始帶走礦物質，但未足以讓指尖感覺到——這正是評分分不出第 1 天的原因。";
+    } else if (d === 2) {
+      m = LANG === "en"
+        ? "Day 2 · vinegar 2: the surface gives a little and keeps a faint print. Water is still a 3, so the change is not just soaking."
+        : "第 2 天 · 白醋 2：表面略為下陷，留下淡印。水那隻仍然是 3，所以變化不是單純浸泡造成的。";
+    } else {
+      m = LANG === "en"
+        ? "Day 3 · vinegar 1, water 3. The fingertip sinks in and leaves a clear dent, a 2-point fall, while the control does not move."
+        : "第 3 天 · 白醋 1、水 3。指尖明顯下陷並留下凹印，下跌 2 個評分級，而對照毫無變化。";
+    }
+    tx.textContent = m;
+
+    var sl = document.getElementById("daySlider");
+    if (sl && Math.abs(parseFloat(sl.value) - D) > 0.001) { sl.value = String(D); }
+  }
+
+  function playDays() {
+    if (playing) { return; }
+    playing = true;
+    var btn = document.getElementById("playBtn");
+    if (btn) { btn.textContent = LANG === "en" ? "Playing…" : "播放中…"; }
+    var from = DAY >= 2.99 ? 0 : DAY;
+    var t0 = null;
+    function step(ts) {
+      if (t0 === null) { t0 = ts; }
+      var k = Math.min(1, (ts - t0) / 3200);
+      DAY = from + (3 - from) * k;
+      renderDay();
+      if (k < 1) { requestAnimationFrame(step); }
+      else {
+        DAY = 3; renderDay(); playing = false; syncProgress();
+        applyStatic();
+        pressTooth("A", true);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function pressTooth(which, quiet) {
+    var tip = document.getElementById(which === "A" ? "tipA" : "tipB");
+    var rip = document.getElementById(which === "A" ? "ripA" : "ripB");
+    var dent = document.getElementById(which === "A" ? "dentA" : "dentB");
+    if (!tip) { return; }
+    tip.setAttribute("transform", "translate(0,99)");
+    setTimeout(function () {
+      if (rip) {
+        rip.classList.remove("rip");
+        void rip.getBoundingClientRect();
+        rip.classList.add("rip");
+      }
+    }, 300);
+    setTimeout(function () {
+      tip.setAttribute("transform", "translate(0,0)");
+      if (dent) {
+        var d = Math.round(DAY);
+        var vis = which === "A" && d >= 2;
+        dent.setAttribute("opacity", vis ? "1" : "0");
+        dent.setAttribute("d", d >= 3 ? "M136,152 q12,20 25,0 q13,20 25,0" : "M140,152 q10,13 20,0 q11,13 20,0");
+      }
+      var fb = document.getElementById("pressFb");
+      if (fb) {
+        var r = which === "A" ? rateFor(DAY) : 3;
+        fb.className = "fb";
+        fb.textContent = (which === "A" ? t("pressA") : t("pressB")) + DAY.toFixed(1) +
+          " → " + t("score") + r + (LANG === "en" ? ". That number is the only thing the marker sees." : "。這個數字就是評卷員唯一看到的東西。");
+      }
+    }, 430);
+  }
+
+  /* ================= station 2 ================= */
+  var CELLS = [];
+  var CYCLE = [null, 3, 2, 1];
+
+  function renderTable() {
+    var body = document.getElementById("tbody");
+    if (!body) { return; }
+    body.innerHTML = "";
+    CELLS = [];
+    var g, tt, p;
+    for (g = 0; g < 4; g++) {
+      for (tt = 0; tt < 3; tt++) {
+        var tr = document.createElement("tr");
+        tr.className = "g" + GROUPS[g].key;
+        var td0 = document.createElement("td");
+        td0.className = "gname";
+        if (tt === 0) {
+          td0.setAttribute("rowspan", "3");
+          td0.textContent = GROUPS[g].key;
+          tr.appendChild(td0);
+        }
+        var tdT = document.createElement("td");
+        tdT.className = "tooth";
+        tdT.textContent = String(tt + 1);
+        tr.appendChild(tdT);
+
+        var m0 = document.createElement("td"); m0.className = "mean";
+        var m3 = document.createElement("td"); m3.className = "mean";
+        var ch = document.createElement("td"); ch.className = "chg";
+        for (p = 0; p < 3; p++) { tr.appendChild(cellTd(g, "d0", tt, p)); }
+        tr.appendChild(m0);
+        for (p = 0; p < 3; p++) { tr.appendChild(cellTd(g, "d3", tt, p)); }
+        tr.appendChild(m3);
+        tr.appendChild(ch);
+        body.appendChild(tr);
+        CELLS.push({ g: g, t: tt, m0: m0, m3: m3, ch: ch });
+      }
+    }
+
+    var foot = document.getElementById("tfoot");
+    foot.innerHTML = "";
+    for (g = 0; g < 4; g++) {
+      var fr = document.createElement("tr");
+      fr.className = "footrow";
+      var c1 = document.createElement("td");
+      c1.colSpan = 5;
+      c1.textContent = (LANG === "en" ? "Group mean — " : "組平均——") + (LANG === "en" ? GROUPS[g].en : GROUPS[g].zh);
+      fr.appendChild(c1);
+      var f0 = document.createElement("td"); f0.className = "mean"; fr.appendChild(f0);
+      var sp2 = document.createElement("td"); sp2.colSpan = 3; fr.appendChild(sp2);
+      var f3 = document.createElement("td"); f3.className = "mean"; fr.appendChild(f3);
+      var fc = document.createElement("td"); fc.className = "chg"; fr.appendChild(fc);
+      foot.appendChild(fr);
+      CELLS.push({ g: g, foot: true, m0: f0, m3: f3, ch: fc });
+    }
+    updateTable();
+  }
+
+  function cellTd(g, day, tt, p) {
+    var td = document.createElement("td");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "cell";
+    var v = DATA[g][day][tt][p];
+    if (v !== null) { b.className = "cell v"; b.textContent = String(v); }
+    b.onclick = function () {
+      var cur = DATA[g][day][tt][p];
+      var idx = 0;
+      for (var i = 0; i < CYCLE.length; i++) { if (CYCLE[i] === cur) { idx = i; } }
+      var nv = CYCLE[(idx + 1) % CYCLE.length];
+      DATA[g][day][tt][p] = nv;
+      b.className = "cell pop" + (nv === null ? "" : " v");
+      b.textContent = nv === null ? "" : String(nv);
+      void b.offsetWidth;
+      b.className = "cell" + (nv === null ? "" : " v");
+      updateTable();
+    };
+    td.appendChild(b);
+    return td;
+  }
+
+  function updateTable() {
+    var filled = 0, i, c;
+    for (i = 0; i < CELLS.length; i++) {
+      c = CELLS[i];
+      if (c.foot) {
+        var a0 = gMean(c.g, 0), a3 = gMean(c.g, 3);
+        c.m0.textContent = fmt(a0);
+        c.m3.textContent = fmt(a3);
+        c.ch.textContent = (a0 === null || a3 === null) ? "—" : (a3 - a0).toFixed(1);
+      } else {
+        var d0 = DATA[c.g].d0[c.t], d3 = DATA[c.g].d3[c.t];
+        var m0 = mean(d0), m3 = mean(d3);
+        c.m0.textContent = fmt(m0);
+        c.m3.textContent = fmt(m3);
+        c.ch.textContent = (m0 === null || m3 === null) ? "—" : (m3 - m0).toFixed(1);
+        for (var p = 0; p < 3; p++) {
+          if (d0[p] !== null) { filled++; }
+          if (d3[p] !== null) { filled++; }
+        }
+      }
+    }
+    var fb = document.getElementById("tblFb");
+    if (fb) {
+      fb.className = "fb" + (filled === 72 ? " ok" : "");
+      fb.textContent = t("filled") + filled + t("of") + (filled === 72 ? (LANG === "en" ? " — complete. Check one row by hand before you trust it." : "——已完成。信它之前，自己抽一行手算一次。") : "");
+    }
+    chartTargets();
+    renderChart();
+    syncProgress();
+  }
+
+  /* ================= station 3 ================= */
+  var TYPES = [
+    { id: "bar", en: "Grouped bar chart", zh: "分組柱狀圖", ok: true },
+    { id: "line", en: "Line graph", zh: "折線圖", ok: false },
+    { id: "pie", en: "Pie chart", zh: "圓餅圖", ok: false }
+  ];
+  var LABELS = [
+    { id: "liquid", en: "Liquid (type of drink)", zh: "液體（飲品種類）", axis: "x", ok: true },
+    { id: "beaker", en: "Beaker number", zh: "燒杯編號", axis: "x", ok: false },
+    { id: "rating", en: "Mean softness rating (3 = hard, 1 = soft)", zh: "平均軟硬評分（3＝硬，1＝軟）", axis: "y", ok: true },
+    { id: "mm", en: "Softness in mm", zh: "軟硬度（mm）", axis: "y", ok: false }
+  ];
+  var GS = { type: null, x: null, y: null, axis: 0, cur: [] };
+  var animId = null;
+
+  function chartTargets() {
+    var out = [];
+    for (var g = 0; g < 4; g++) {
+      var a = gMean(g, 0), b = gMean(g, 3);
+      out.push({ a: a === null ? 0 : a, b: b === null ? 0 : b, na: a === null, nb: b === null });
+    }
+    if (GS.cur.length === 0) {
+      GS.cur = [{ a: 0, b: 0 }, { a: 0, b: 0 }, { a: 0, b: 0 }, { a: 0, b: 0 }];
+    }
+    return out;
+  }
+
+  function drawFrame() {
+    var svg = document.getElementById("chart");
+    if (!svg) { return; }
+    var W = 560, H = 320;
+    var x0 = 74, x1 = 526, y0 = 46, y1 = 250;
+    var start = GS.axis, span = 3 - start;
+    if (span < 0.05) { span = 0.05; }
+    function yFor(v) {
+      var k = (v - start) / span;
+      if (k < 0) { k = 0; } if (k > 1) { k = 1; }
+      return y1 - k * (y1 - y0);
+    }
+    var tgt = chartTargets();
+    var s = [];
+    s.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fffdf7"/>');
+
+    /* ticks */
+    var ticks = [start, (start + 3) / 2, 3];
+    for (var i = 0; i < ticks.length; i++) {
+      var yy = yFor(ticks[i]);
+      s.push('<line x1="' + x0 + '" y1="' + yy.toFixed(1) + '" x2="' + x1 + '" y2="' + yy.toFixed(1) + '" stroke="#eee7d4" stroke-width="1"/>');
+      s.push('<text x="' + (x0 - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#a0917a">' + ticks[i].toFixed(1) + '</text>');
+    }
+    s.push('<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + y1 + '" stroke="#b8ab8e" stroke-width="1.6"/>');
+    s.push('<line x1="' + x0 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="#b8ab8e" stroke-width="1.6"/>');
+    if (start > 0.02) {
+      s.push('<line x1="' + x0 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="#b3402f" stroke-width="3" stroke-dasharray="6 4"/>');
+      s.push('<text x="' + (x1 - 4) + '" y="' + (y1 - 8) + '" text-anchor="end" font-size="10" fill="#b3402f">' + (LANG === "en" ? "axis cut off here" : "軸在此截斷") + '</text>');
+    }
+
+    if (GS.type === "pie") {
+      var sum = 0, j;
+      for (j = 0; j < 4; j++) { sum += GS.cur[j].b; }
+      if (sum > 0) {
+        var ang = -Math.PI / 2, cx = 300, cy = 152, r = 84;
+        var cols = ["#c0472f", "#d98b4a", "#8fae6a", "#5f9ea0"];
+        for (j = 0; j < 4; j++) {
+          var frac = GS.cur[j].b / sum;
+          var a2 = ang + frac * Math.PI * 2;
+          var xa = cx + r * Math.cos(ang), ya = cy + r * Math.sin(ang);
+          var xb = cx + r * Math.cos(a2), yb = cy + r * Math.sin(a2);
+          s.push('<path d="M' + cx + ',' + cy + ' L' + xa.toFixed(1) + ',' + ya.toFixed(1) + ' A' + r + ',' + r + ' 0 ' + (frac > 0.5 ? 1 : 0) + ',1 ' + xb.toFixed(1) + ',' + yb.toFixed(1) + ' Z" fill="' + cols[j] + '" opacity=".88"/>');
+          ang = a2;
+        }
+      }
+      s.push('<text x="300" y="286" text-anchor="middle" font-size="11" fill="#8b7f63">' + (LANG === "en" ? "day-3 mean rating as a share of the total" : "第 3 天平均評分佔總和的比例") + '</text>');
+    } else {
+      var gw = (x1 - x0) / 4, bw = 34, gap = 10;
+      for (var g = 0; g < 4; g++) {
+        var cxg = x0 + gw * g + gw / 2;
+        var bx0 = cxg - bw - gap / 2, bx3 = cxg + gap / 2;
+        var va = GS.cur[g].a, vb = GS.cur[g].b;
+        var hA = y1 - yFor(va), hB = y1 - yFor(vb);
+        s.push('<rect x="' + bx0.toFixed(1) + '" y="' + (y1 - hA).toFixed(1) + '" width="' + bw + '" height="' + Math.max(1, hA).toFixed(1) + '" rx="3" fill="#9fc4b6"/>');
+        s.push('<rect x="' + bx3.toFixed(1) + '" y="' + (y1 - hB).toFixed(1) + '" width="' + bw + '" height="' + Math.max(1, hB).toFixed(1) + '" rx="3" fill="#2f6f66"/>');
+        if (!tgt[g].na) {
+          s.push('<text x="' + (bx0 + bw / 2).toFixed(1) + '" y="' + (yFor(va) - 6).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#5c6b68">' + va.toFixed(1) + '</text>');
+        }
+        if (!tgt[g].nb) {
+          s.push('<text x="' + (bx3 + bw / 2).toFixed(1) + '" y="' + (yFor(vb) - 6).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#204d47">' + vb.toFixed(1) + '</text>');
+        }
+        s.push('<text x="' + cxg.toFixed(1) + '" y="' + (y1 + 18) + '" text-anchor="middle" font-size="11" fill="#5c6b68">' + (LANG === "en" ? ["Vinegar", "Soft drink", "Sugar", "Water"][g] : ["白醋", "汽水", "糖液", "水"][g]) + '</text>');
+      }
+      if (GS.type === "line") {
+        var p0 = "", p3 = "";
+        for (var g2 = 0; g2 < 4; g2++) {
+          var cx2 = x0 + gw * g2 + gw / 2;
+          p0 += cx2.toFixed(1) + "," + yFor(GS.cur[g2].a).toFixed(1) + " ";
+          p3 += cx2.toFixed(1) + "," + yFor(GS.cur[g2].b).toFixed(1) + " ";
+        }
+        s.push('<polyline points="' + p0 + '" fill="none" stroke="#9fc4b6" stroke-width="2.4" stroke-dasharray="5 4"/>');
+        s.push('<polyline points="' + p3 + '" fill="none" stroke="#2f6f66" stroke-width="2.8"/>');
+      }
+      var xl = GS.x === null ? (LANG === "en" ? "horizontal axis — not named yet" : "橫軸——未命名") :
+        (LANG === "en" ? LABELS[GS.x].en : LABELS[GS.x].zh);
+      var yl = GS.y === null ? (LANG === "en" ? "vertical axis — not named yet" : "縱軸——未命名") :
+        (LANG === "en" ? LABELS[GS.y].en : LABELS[GS.y].zh);
+      s.push('<text x="' + ((x0 + x1) / 2) + '" y="' + (y1 + 40) + '" text-anchor="middle" font-size="11.5" fill="#4b575a">' + xl + '</text>');
+      s.push('<text x="16" y="20" font-size="11.5" fill="#4b575a">' + yl + '</text>');
+      s.push('<rect x="' + (x1 - 128) + '" y="294" width="12" height="12" fill="#9fc4b6"/><text x="' + (x1 - 112) + '" y="304" font-size="10.5" fill="#5c6b68">' + (LANG === "en" ? "Day 0" : "第 0 天") + '</text>');
+      s.push('<rect x="' + (x1 - 62) + '" y="294" width="12" height="12" fill="#2f6f66"/><text x="' + (x1 - 46) + '" y="304" font-size="10.5" fill="#5c6b68">' + (LANG === "en" ? "Day 3" : "第 3 天") + '</text>');
+    }
+    s.push('<text x="16" y="' + (H - 10) + '" font-size="9.5" fill="#a0917a">' + (LANG === "en" ? "group means from the table in Station 2" : "取自第 2 站表格的組平均") + '</text>');
+    svg.innerHTML = s.join("");
+  }
+
+  function renderChart() {
+    var tgt = chartTargets();
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    var t0 = null;
+    function step(ts) {
+      if (t0 === null) { t0 = ts; }
+      var k = Math.min(1, (ts - t0) / 520);
+      var done = true;
+      for (var i = 0; i < 4; i++) {
+        var da = tgt[i].a - GS.cur[i].a, db = tgt[i].b - GS.cur[i].b;
+        GS.cur[i].a += da * (0.18 + 0.5 * k);
+        GS.cur[i].b += db * (0.18 + 0.5 * k);
+        if (Math.abs(da) > 0.02 || Math.abs(db) > 0.02) { done = false; }
+      }
+      if (done) {
+        for (var j = 0; j < 4; j++) { GS.cur[j].a = tgt[j].a; GS.cur[j].b = tgt[j].b; }
+      }
+      drawFrame();
+      if (!done) { animId = requestAnimationFrame(step); }
+      else { animId = null; }
+    }
+    animId = requestAnimationFrame(step);
+  }
+
+  function renderS3() {
+    var tt = document.getElementById("typeTray");
+    var lt = document.getElementById("labelTray");
+    if (!tt || !lt) { return; }
+    tt.innerHTML = "";
+    var i;
+    for (i = 0; i < TYPES.length; i++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tok" + (GS.type === TYPES[idx].id ? " sel" : "");
+        b.textContent = LANG === "en" ? TYPES[idx].en : TYPES[idx].zh;
+        b.onclick = function () { GS.type = TYPES[idx].id; renderS3(); renderGraphFb(); };
+        tt.appendChild(b);
+      })(i);
+    }
+    lt.innerHTML = "";
+    for (i = 0; i < LABELS.length; i++) {
+      (function (idx) {
+        var used = (GS.x === idx || GS.y === idx);
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tok" + (used ? " used" : "");
+        b.textContent = LANG === "en" ? LABELS[idx].en : LABELS[idx].zh;
+        b.onclick = function () { window.__selLabel = idx; renderS3(); };
+        lt.appendChild(b);
+      })(i);
+    }
+
+    setSlot("slotY", GS.y, "y");
+    setSlot("slotX", GS.x, "x");
+    renderChart();
+  }
+
+  function setSlot(id, val, axis) {
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    el.innerHTML = "";
+    el.className = "slot";
+    if (val === null || val === undefined) {
+      var sp = document.createElement("span");
+      sp.textContent = LANG === "en" ? "tap to place a label" : "點一下放標籤";
+      el.appendChild(sp);
+    } else {
+      el.className = "slot filled" + (LABELS[val].ok && LABELS[val].axis === axis ? "" : " wrong");
+      el.textContent = LANG === "en" ? LABELS[val].en : LABELS[val].zh;
+    }
+    el.onclick = function () {
+      if (window.__selLabel === undefined || window.__selLabel === null) {
+        if (val !== null && val !== undefined) {
+          if (GS.x === val) { GS.x = null; }
+          if (GS.y === val) { GS.y = null; }
+          renderS3(); renderGraphFb();
+        }
+        return;
+      }
+      var idx = window.__selLabel;
+      if (axis === "x") { GS.x = idx; } else { GS.y = idx; }
+      window.__selLabel = null;
+      renderS3(); renderGraphFb();
+    };
+  }
+
+  function typeObj() {
+    for (var i = 0; i < TYPES.length; i++) { if (TYPES[i].id === GS.type) { return TYPES[i]; } }
+    return null;
+  }
+  function slotOk(val, axis) {
+    return val !== null && val !== undefined && LABELS[val].ok && LABELS[val].axis === axis;
+  }
+
+  function renderGraphFb() {
+    var fb = document.getElementById("graphFb");
+    var chk = document.getElementById("graphChk");
+    var stamp = document.getElementById("stamp");
+    if (!fb || !chk) { return; }
+    var ty = typeObj();
+    var notes = [];
+    if (ty && !ty.ok) { notes.push(ty.id === "line" ? t("lineWarn") : t("pieWarn")); }
+    if (GS.axis > 0.02) { notes.push(t("scaleWarn") + GS.axis.toFixed(1) + t("scaleWarn2")); }
+    if (GS.y !== null && !slotOk(GS.y, "y")) { notes.push(t("axisY")); }
+    if (GS.x !== null && !slotOk(GS.x, "x")) { notes.push(t("axisX")); }
+
+    var allOk = (ty && ty.ok) && slotOk(GS.x, "x") && slotOk(GS.y, "y");
+    if (notes.length === 0 && allOk) { notes.push(t("graphOk")); }
+    fb.className = "fb" + (allOk && GS.axis < 0.02 ? " ok" : (notes.length ? "" : " bad"));
+    fb.textContent = notes.join(" ");
+
+    if (stamp) { stamp.className = "stamp" + (allOk ? " on" : ""); }
+
+    var items = [];
+    items.push((ty && ty.ok ? "✔ " : "✗ ") + (LANG === "en" ? "chart type suits categories" : "圖種適合類別"));
+    items.push((slotOk(GS.y, "y") ? "✔ " : "✗ ") + (LANG === "en" ? "vertical axis named with its scale" : "縱軸有名稱與尺度"));
+    items.push((slotOk(GS.x, "x") ? "✔ " : "✗ ") + (LANG === "en" ? "horizontal axis names the liquid" : "橫軸寫出液體"));
+    items.push((GS.axis < 0.02 ? "✔ " : "✗ ") + (LANG === "en" ? "scale starts at 0" : "比例由 0 開始"));
+    chk.className = "fb" + (allOk && GS.axis < 0.02 ? " ok" : "");
+    chk.textContent = items.join("   ·   ");
+  }
+
+  /* ================= station 4 ================= */
+  var PATH = [
+    { id: 0, s: "Acid reaches the enamel", en: "Hydrogen ions from the acid reach the enamel surface.", zh: "酸中的氫離子到達牙釉質表面。", sz: "酸到達牙釉質" },
+    { id: 1, s: "Acid dissolves the mineral", en: "The acid reacts with the calcium phosphate in enamel and dissolves it.", zh: "酸與牙釉質中的磷酸鈣反應並將其溶解。", sz: "酸溶解礦物質" },
+    { id: 2, s: "Surface turns soft and porous", en: "The surface loses mineral, becomes porous and softer, so it gives way more easily.", zh: "表面失去礦物質，變得疏鬆而較軟，因此更容易下陷。", sz: "表面變疏鬆、變軟" },
+    { id: 3, s: "Fingertip sinks further", en: "The same fingertip, same three seconds, sinks further — so the rating falls towards 1.", zh: "同一隻指尖、同樣三秒，卻更能壓下去——評分趨向 1。", sz: "指尖更能壓下去" }
+  ];
+  var CHAIN_ORDER = [2, 0, 3, 1];
+  var CH = { slots: [null, null, null, null], sel: null };
+
+  function renderChain() {
+    var pool = document.getElementById("stepPool");
+    var host = document.getElementById("chainHost");
+    if (!pool || !host) { return; }
+    pool.innerHTML = "";
+    var i;
+    for (i = 0; i < CHAIN_ORDER.length; i++) {
+      (function (idx) {
+        var placed = false;
+        for (var k = 0; k < 4; k++) { if (CH.slots[k] === idx) { placed = true; } }
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tok" + (placed ? " used" : "") + (CH.sel === idx ? " sel" : "");
+        b.textContent = LANG === "en" ? ("+ " + PATH[idx].s) : ("＋ " + PATH[idx].sz);
+        b.onclick = function () { CH.sel = idx; renderChain(); };
+        pool.appendChild(b);
+      })(CHAIN_ORDER[i]);
+    }
+
+    host.innerHTML = "";
+    var allRight = true;
+    for (i = 0; i < 4; i++) {
+      (function (pos) {
+        var st = document.createElement("div");
+        st.className = "step";
+        var n = document.createElement("div"); n.className = "n"; n.textContent = String(pos + 1);
+        var tx = document.createElement("div");
+        var idx = CH.slots[pos];
+        if (idx === null) {
+          tx.textContent = LANG === "en" ? "(empty — tap a step above, then tap here)" : "（空——先點上面的步驟，再點這裡）";
+          allRight = false;
+        } else {
+          tx.textContent = LANG === "en" ? PATH[idx].en : PATH[idx].zh;
+          st.className = "step filled";
+          if (idx !== pos) { allRight = false; } else { st.className = "step filled correct"; }
+        }
+        st.appendChild(n); st.appendChild(tx);
+        st.onclick = function () {
+          if (CH.sel !== null && CH.sel !== undefined) {
+            for (var k = 0; k < 4; k++) { if (CH.slots[k] === CH.sel) { CH.slots[k] = null; } }
+            CH.slots[pos] = CH.sel;
+            CH.sel = null;
+            renderChain();
+          } else if (idx !== null) {
+            CH.slots[pos] = null;
+            renderChain();
+          }
+        };
+        host.appendChild(st);
+      })(i);
+      if (i < 3) {
+        var ar = document.createElement("div");
+        ar.className = "arrow";
+        host.appendChild(ar);
+      }
+    }
+
+    var arrows = host.getElementsByClassName("arrow");
+    if (allRight) { for (var a = 0; a < arrows.length; a++) { arrows[a].className = "arrow on"; } }
+
+    var fb = document.getElementById("chainFb");
+    if (fb) {
+      fb.className = "fb" + (allRight ? " ok" : "");
+      if (allRight) { fb.textContent = t("chainOk"); }
+      else {
+        var placedN = 0;
+        for (var q = 0; q < 4; q++) { if (CH.slots[q] !== null) { placedN++; } }
+        fb.textContent = placedN === 4 ? t("chainBad") : (LANG === "en" ? "Placed " + placedN + " of 4." : "已放 " + placedN + " / 4。");
+      }
+    }
+    syncProgress();
+  }
+
+  var SU = { mode: "beaker" };
+
+  function renderSugar(animate) {
+    var bugs = document.getElementById("bugG");
+    var acid = document.getElementById("acidG");
+    var needle = document.getElementById("phNeedle");
+    var val = document.getElementById("phVal");
+    var cap = document.getElementById("phCap");
+    var rate = document.getElementById("sugarRate");
+    var dent = document.getElementById("sugarDent");
+    var sugar = document.getElementById("sugarG");
+    var txt = document.getElementById("sugarText");
+    if (!bugs) { return; }
+    var mouth = SU.mode === "mouth";
+    bugs.setAttribute("opacity", mouth ? "1" : "0");
+    acid.setAttribute("opacity", mouth ? "1" : "0");
+    if (sugar) { sugar.setAttribute("opacity", mouth ? "0.15" : "1"); }
+    if (needle) { needle.style.transform = "rotate(" + (mouth ? "-58deg" : "0deg") + ")"; }
+    if (val) { val.textContent = mouth ? "5.0" : "7.0"; val.setAttribute("fill", mouth ? "#b3402f" : "#1d4b46"); }
+    if (cap) { cap.textContent = mouth ? (LANG === "en" ? "acidic — acid is being made" : "酸性——酸正在生成") : (LANG === "en" ? "neutral — no acid" : "中性——沒有酸"); }
+    if (rate) {
+      rate.textContent = t("score") + (mouth ? "1" : "3");
+      rate.setAttribute("fill", mouth ? "#b3402f" : "#0f6b6b");
+    }
+    if (dent) { dent.setAttribute("opacity", mouth ? "1" : "0"); }
+    if (txt) { txt.textContent = mouth ? t("mouthOn") : t("mouthOff"); }
+
+    var btns = document.getElementById("modeSwitch").getElementsByTagName("button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].className = (btns[i].getAttribute("data-mode") === SU.mode ? "on " : "") + "tx";
+    }
+  }
+
+  /* ================= MCQ helper ================= */
+  function orderFor(key, n) {
+    var h = 0, i;
+    for (i = 0; i < key.length; i++) { h = (h * 31 + key.charCodeAt(i)) % 997; }
+    var start = h % n, out = [];
+    for (i = 0; i < n; i++) { out.push((start + i) % n); }
+    return out;
+  }
+
+  var SODA = {
+    q: { en: "The soft drink fell less than vinegar but far more than the sugar solution. What explains that middle position?",
+         zh: "汽水跌幅小於白醋，卻遠大於糖溶液。這個中間位置怎樣解釋？" },
+    opts: [
+      { en: "It already contains acid, weaker than vinegar, so it dissolves mineral — just less of it in three days.", zh: "它本身已含酸，但比白醋弱，所以同樣溶解礦物質——只是三天內溶解得較少。", ok: true,
+        wEn: "Acid acts at once, and weaker acid removes less mineral; that is exactly a rating between vinegar and water.", wZh: "酸即時起作用，酸較弱則流失較少；這正好是介乎白醋與水之間的評分。" },
+      { en: "Its sugar softened the tooth, and sugar works faster in a coloured drink.", zh: "是它的糖分令牙齒變軟，而糖在有色飲品中作用更快。", ok: false,
+        wEn: "The sugar station just showed sugar alone does almost nothing in a beaker; colour is irrelevant.", wZh: "糖那一站剛剛顯示，單是糖在燒杯裡幾乎無作用；顏色無關。" },
+      { en: "Fizz means it must be more acidic than vinegar.", zh: "有氣泡就代表它比白醋更酸。", ok: false,
+        wEn: "Fizz is dissolved carbon dioxide, not a measure of acidity — and the rating fell less, not more.", wZh: "氣泡是溶解的二氧化碳，不是酸度指標——而評分跌幅較小，不是較大。" }
+    ]
+  };
+  var SQ = { pick: undefined };
+
+  function renderSoda() {
+    var host = document.getElementById("sodaQ");
+    if (!host) { return; }
+    host.innerHTML = "";
+    var box = document.createElement("div");
+    box.className = "limitcard";
+    var q = document.createElement("p");
+    q.style.margin = "0 0 10px";
+    q.style.fontWeight = "600";
+    q.textContent = LANG === "en" ? SODA.q.en : SODA.q.zh;
+    box.appendChild(q);
+    var order = orderFor("soda", SODA.opts.length);
+    for (var d = 0; d < order.length; d++) {
+      (function (oi) {
+        var o = SODA.opts[oi];
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt";
+        b.setAttribute("data-opt", String(oi));
+        b.style.cssText = "display:block;width:100%;text-align:left;border:1px solid #e3dcc8;background:#fffdf7;border-radius:12px;padding:10px 13px;margin:6px 0;font:inherit;font-size:13.5px;cursor:pointer";
+        b.textContent = LANG === "en" ? o.en : o.zh;
+        if (SQ.pick !== undefined) {
+          if (oi === SQ.pick) {
+            b.style.background = o.ok ? "#e6f1ea" : "#fbe7e2";
+            b.style.borderColor = o.ok ? "#bcdccf" : "#e2b0a5";
+          } else { b.style.opacity = ".45"; }
+        }
+        b.onclick = function () { SQ.pick = oi; renderSoda(); };
+        box.appendChild(b);
+      })(order[d]);
+    }
+    if (SQ.pick !== undefined) {
+      var o2 = SODA.opts[SQ.pick];
+      var p = document.createElement("p");
+      p.className = "fb " + (o2.ok ? "ok" : "bad");
+      p.textContent = (o2.ok ? t("ready") : t("not")) + (LANG === "en" ? o2.wEn : o2.wZh);
+      box.appendChild(p);
+    }
+    host.appendChild(box);
+  }
+
+  /* ================= station 5 ================= */
+  var LIMITS = [
+    { en: "The rating came from one pupil's fingertip.", zh: "評分只來自一位同學的指尖。" },
+    { en: "One beaker per liquid, three teeth from the same batch.", zh: "每種液體只有一個燒杯，三隻牙齒同批。" },
+    { en: "Three days in a beaker: no saliva, no plaque.", zh: "在燒杯裡三天：沒有唾液、沒有牙菌膜。" },
+    { en: "A fingertip rating, with no direct measure of mineral loss.", zh: "只有指尖評分，沒有直接量度礦物質流失。" }
+  ];
+  var IMPACTS = [
+    { en: "Adds scatter of about half a rating point, so small differences cannot be trusted.", zh: "帶來約半個評分級的離散，小差異不可信。", s: "About half a point of scatter", sz: "約半個評分級的離散" },
+    { en: "One unusual tooth pulls the group mean; tooth variation cannot be separated from the liquid.", zh: "一隻異常的牙齒會拉動組平均；牙齒差異與液體效應分不開。", s: "One odd tooth drags the mean", sz: "一隻異常牙拉動平均" },
+    { en: "The finding describes these liquids in a beaker, not decay in a mouth, and months of exposure are missed.", zh: "結果只描述牙齒在燒杯中的情況，不是口腔蛀壞；數月的暴露被漏掉。", s: "A beaker is not a mouth", sz: "燒杯不是口腔" },
+    { en: "The size of the change cannot be quantified; the rating ranks, it does not measure.", zh: "變化大小無法量化；評分只是排名，不是量度。", s: "It ranks, it does not measure", sz: "只是排名，不是量度" }
+  ];
+  var FIXES = [
+    { en: "Three pupils rate the same points blind; use the median, with the anchors written down.", zh: "三位同學盲評同一批點，取中位數，並寫下評分描述。", s: "Three blind raters, take the median", sz: "三人盲評，取中位數" },
+    { en: "Three beakers per liquid as independent replicates, teeth assigned at random.", zh: "每種液體三個燒杯作獨立重複，牙齒隨機分配。", s: "Three beakers per liquid", sz: "每種液體三個燒杯" },
+    { en: "Extend to 7 and 14 days and add an artificial-saliva group.", zh: "延長至 7 天及 14 天，並加一組人工唾液。", s: "Run 7 and 14 days, add saliva", sz: "做 7 天與 14 天，加唾液" },
+    { en: "Weigh each tooth dry before and after, or measure the calcium released into the liquid.", zh: "實驗前後把牙齒烘乾稱重，或量度液中釋出的鈣。", s: "Weigh dry mass, or measure calcium", sz: "稱乾重或量鈣" }
+  ];
+  var LM = { imp: [null, null, null, null], fix: [null, null, null, null], selI: null, selF: null };
+
+  function renderLimits() {
+    var ip = document.getElementById("impactPool");
+    var fp = document.getElementById("fixPool");
+    var host = document.getElementById("limitHost");
+    if (!ip || !host) { return; }
+    ip.innerHTML = ""; fp.innerHTML = "";
+    var i;
+    for (i = 0; i < 4; i++) {
+      (function (idx) {
+        var used = false;
+        for (var k = 0; k < 4; k++) { if (LM.imp[k] === idx) { used = true; } }
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tok" + (used ? " used" : "") + (LM.selI === idx ? " sel" : "");
+        b.textContent = LANG === "en" ? ("+ " + IMPACTS[idx].s) : ("＋ " + IMPACTS[idx].sz);
+        b.onclick = function () { LM.selI = idx; LM.selF = null; renderLimits(); };
+        ip.appendChild(b);
+      })(i);
+      (function (idx) {
+        var used = false;
+        for (var k = 0; k < 4; k++) { if (LM.fix[k] === idx) { used = true; } }
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tok" + (used ? " used" : "") + (LM.selF === idx ? " sel" : "");
+        b.textContent = LANG === "en" ? ("+ " + FIXES[idx].s) : ("＋ " + FIXES[idx].sz);
+        b.onclick = function () { LM.selF = idx; LM.selI = null; renderLimits(); };
+        fp.appendChild(b);
+      })(i);
+    }
+
+    host.innerHTML = "";
+    for (i = 0; i < 4; i++) {
+      (function (idx) {
+        var card = document.createElement("div");
+        card.className = "limitcard";
+        var h = document.createElement("h4");
+        h.textContent = (idx + 1) + " · " + (LANG === "en" ? LIMITS[idx].en : LIMITS[idx].zh);
+        card.appendChild(h);
+
+        card.appendChild(slotLine("i", idx, LM.imp[idx], IMPACTS, LANG === "en" ? "impact" : "影響"));
+        card.appendChild(slotLine("f", idx, LM.fix[idx], FIXES, LANG === "en" ? "fix" : "改善"));
+        host.appendChild(card);
+      })(i);
+    }
+    limitFb(false);
+  }
+
+  function slotLine(kind, cardIdx, val, pool, label) {
+    var line = document.createElement("div");
+    line.className = "slotline";
+    var lb = document.createElement("span");
+    lb.className = "axlabel";
+    lb.textContent = label;
+    line.appendChild(lb);
+    var sl = document.createElement("div");
+    sl.className = "slot mini";
+    if (val === null || val === undefined) {
+      sl.textContent = LANG === "en" ? "tap to place" : "點一下放";
+    } else {
+      var ok = (val === cardIdx);
+      sl.className = "slot mini filled" + (ok ? "" : " wrong");
+      sl.textContent = LANG === "en" ? pool[val].en : pool[val].zh;
+    }
+    sl.onclick = function () {
+      if (kind === "i" && LM.selI !== null) {
+        LM.imp[cardIdx] = LM.selI;
+        for (var k = 0; k < 4; k++) { if (k !== cardIdx && LM.imp[k] === LM.selI) { LM.imp[k] = null; } }
+        LM.selI = null; renderLimits();
+      } else if (kind === "f" && LM.selF !== null) {
+        LM.fix[cardIdx] = LM.selF;
+        for (var j = 0; j < 4; j++) { if (j !== cardIdx && LM.fix[j] === LM.selF) { LM.fix[j] = null; } }
+        LM.selF = null; renderLimits();
+      } else if (val !== null && val !== undefined) {
+        if (kind === "i") { LM.imp[cardIdx] = null; } else { LM.fix[cardIdx] = null; }
+        renderLimits();
+      }
+    };
+    line.appendChild(sl);
+    return line;
+  }
+
+  function limitFb(show) {
+    var n = 0;
+    for (var i = 0; i < 4; i++) {
+      if (LM.imp[i] === i) { n++; }
+      if (LM.fix[i] === i) { n++; }
+    }
+    var fb = document.getElementById("limitFb");
+    if (!fb) { return; }
+    fb.className = "fb" + (n === 8 ? " ok" : "");
+    fb.textContent = n === 8 ? t("limitOk") : (t("limitBad") + n + " / 8");
+    syncProgress();
+  }
+
+  /* ================= station 6 ================= */
+  var CHECKS = [
+    { en: "Results table — 72 ratings, means to 1 d.p., change per tooth", zh: "結果表——72 個評分、平均一位小數、逐隻計變化", m: 6 },
+    { en: "Chart — grouped bars, both axes named, scale from 0", zh: "圖表——分組柱、兩軸有名稱、比例由 0 開始", m: 9 },
+    { en: "Data trend — direction, size, order, control", zh: "趨勢——方向、幅度、次序、對照", m: 3 },
+    { en: "Biological explanation — the chain plus the sugar case", zh: "生物解釋——鏈條與糖的情況", m: 5 },
+    { en: "Conclusion — answers the aim, stops at the data", zh: "結論——回答目標，停在數據範圍", m: 2 },
+    { en: "Limitations — four named limits, not 'human error'", zh: "限制——四項具體限制，不是「人為錯誤」", m: 2 },
+    { en: "Impact on results — what each limit does to the numbers", zh: "對結果的影響——每項限制對數字做了甚麼", m: 3 },
+    { en: "Improvements — a fix that matches each limit", zh: "改善——對應每項限制的做法", m: 5 },
+    { en: "Summary — four sentences of your own, written into the report", zh: "摘要——你自己的四句話，寫進報告", m: 0 }
+  ];
+  var TOTAL = 35;
+  var CK = [];
+
+  function renderChecks() {
+    var host = document.getElementById("checkHost");
+    if (!host) { return; }
+    host.innerHTML = "";
+    var got = 0;
+    for (var i = 0; i < CHECKS.length; i++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "check" + (CK[idx] ? " done" : "");
+        var box = document.createElement("span"); box.className = "box";
+        var lb = document.createElement("span");
+        lb.textContent = LANG === "en" ? CHECKS[idx].en : CHECKS[idx].zh;
+        var m = document.createElement("span"); m.className = "m";
+        m.textContent = CHECKS[idx].m ? String(CHECKS[idx].m) : "—";
+        b.appendChild(box); b.appendChild(lb); b.appendChild(m);
+        b.onclick = function () { CK[idx] = !CK[idx]; renderChecks(); };
+        host.appendChild(b);
+        if (CK[idx]) { got += CHECKS[idx].m; }
+      })(i);
+    }
+    var bar = document.getElementById("cbar");
+    if (bar) { bar.style.width = (got / TOTAL * 100) + "%"; }
+    var fb = document.getElementById("finalFb");
+    if (fb) {
+      fb.className = "fb" + (got === TOTAL ? " ok" : "");
+      fb.textContent = got === TOTAL ? t("finalOk") : (t("finalMid") + got + " / " + TOTAL);
+    }
+    updateRing();
+    if (got === TOTAL && CK.length) { confetti(); }
+  }
+
+  /* ================= progress ring + dots ================= */
+  function stationDone(id) {
+    if (id === 1) { return DAY > 2.5; }
+    if (id === 2) {
+      for (var g = 0; g < 4; g++) {
+        for (var d = 0; d < 2; d++) {
+          var day = d === 0 ? "d0" : "d3";
+          for (var t2 = 0; t2 < 3; t2++) {
+            for (var p = 0; p < 3; p++) { if (DATA[g][day][t2][p] === null) { return false; } }
+          }
+        }
+      }
+      return true;
+    }
+    if (id === 3) { var ty = typeObj(); return !!(ty && ty.ok && slotOk(GS.x, "x") && slotOk(GS.y, "y") && GS.axis < 0.02); }
+    if (id === 4) {
+      for (var i = 0; i < 4; i++) { if (CH.slots[i] !== i) { return false; } }
+      return true;
+    }
+    if (id === 5) {
+      for (var j = 0; j < 4; j++) { if (LM.imp[j] !== j || LM.fix[j] !== j) { return false; } }
+      return true;
+    }
+    if (id === 6) { for (var k = 0; k < CHECKS.length; k++) { if (!CK[k]) { return false; } } return true; }
+    return false;
+  }
+
+  function syncProgress() {
+    renderDots();
+    updateRing();
+  }
+
+  function updateRing() {
+    var n = 0;
+    for (var i = 1; i <= 6; i++) { if (stationDone(i)) { n++; } }
+    var pct = Math.round(n / 6 * 100);
+    var fg = document.getElementById("ringFg");
+    if (fg) {
+      var c = 2 * Math.PI * 16;
+      fg.setAttribute("stroke-dasharray", c.toFixed(1));
+      fg.setAttribute("stroke-dashoffset", (c * (1 - n / 6)).toFixed(1));
+    }
+    var p = document.getElementById("pct");
+    if (p) { p.textContent = pct + "%"; }
+  }
+
+  function renderDots() {
+    var host = document.getElementById("dots");
+    if (!host) { return; }
+    host.innerHTML = "";
+    for (var i = 1; i <= 6; i++) {
+      (function (id) {
+        var b = document.createElement("button");
+        b.className = "dot" + (stationDone(id) ? " on" : "");
+        b.type = "button";
+        b.setAttribute("aria-label", "station " + id);
+        b.onclick = function () {
+          var el = document.getElementById("s" + id);
+          if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        };
+        host.appendChild(b);
+      })(i);
+    }
+  }
+
+  function confetti() {
+    var host = document.getElementById("confetti");
+    if (!host || host.getAttribute("data-done") === "1") { return; }
+    host.setAttribute("data-done", "1");
+    var cols = ["#2f6f66", "#c9a227", "#b3402f", "#9fc4b6", "#d98b4a"];
+    for (var i = 0; i < 40; i++) {
+      var s = document.createElement("i");
+      s.style.left = (Math.random() * 100) + "%";
+      s.style.top = (-10 + Math.random() * 10) + "px";
+      s.style.background = cols[i % cols.length];
+      s.style.animationDelay = (Math.random() * 0.5).toFixed(2) + "s";
+      host.appendChild(s);
+    }
+    setTimeout(function () { host.innerHTML = ""; host.removeAttribute("data-done"); }, 2600);
+  }
+
+  /* ================= wiring ================= */
+  function renderAll() {
+    applyStatic();
+    renderDay();
+    renderTable();
+    renderS3();
+    renderGraphFb();
+    renderChain();
+    renderSugar();
+    renderSoda();
+    renderLimits();
+    renderChecks();
+    renderDots();
+    updateRing();
+  }
+
+  document.getElementById("langBtn").onclick = function () { LANG = LANG === "en" ? "zh" : "en"; renderAll(); };
+
+  var pb = document.getElementById("playBtn");
+  if (pb) { pb.onclick = playDays; }
+  var ds = document.getElementById("daySlider");
+  if (ds) {
+    ds.oninput = function () { DAY = parseFloat(ds.value); renderDay(); };
+  }
+  var pA = document.getElementById("pressA");
+  if (pA) { pA.onclick = function () { pressTooth("A"); }; }
+  var pB = document.getElementById("pressB");
+  if (pB) { pB.onclick = function () { pressTooth("B"); }; }
+
+  document.getElementById("loadDemo").onclick = function () {
+    for (var g = 0; g < 4; g++) {
+      for (var t2 = 0; t2 < 3; t2++) {
+        for (var p = 0; p < 3; p++) {
+          DATA[g].d0[t2][p] = 3;
+          if (g === 0) { DATA[g].d3[t2][p] = 1; }
+          else if (g === 1) { DATA[g].d3[t2][p] = DEMO_B[t2][p]; }
+          else if (g === 2) { DATA[g].d3[t2][p] = DEMO_C[t2][p]; }
+          else { DATA[g].d3[t2][p] = 3; }
+        }
+      }
+    }
+    renderTable(); renderDots(); updateRing();
+    var fb = document.getElementById("tblFb");
+    if (fb) { fb.className = "fb"; fb.textContent = t("demo"); }
+  };
+  document.getElementById("clearTbl").onclick = function () {
+    blank(); renderTable(); renderDots(); updateRing();
+    var fb = document.getElementById("tblFb");
+    if (fb) { fb.className = "fb"; fb.textContent = t("cleared"); }
+  };
+  document.getElementById("copyBtn").onclick = function () {
+    var lines = ["Group\tTooth\tD0-P1\tD0-P2\tD0-P3\tMean0\tD3-P1\tD3-P2\tD3-P3\tMean3\tChange"];
+    for (var g = 0; g < 4; g++) {
+      for (var t2 = 0; t2 < 3; t2++) {
+        var r0 = DATA[g].d0[t2], r3 = DATA[g].d3[t2];
+        var m0 = mean(r0), m3 = mean(r3);
+        lines.push([GROUPS[g].key + " " + (LANG === "en" ? GROUPS[g].en : GROUPS[g].zh), t2 + 1,
+          r0[0] === null ? "" : r0[0], r0[1] === null ? "" : r0[1], r0[2] === null ? "" : r0[2], fmt(m0),
+          r3[0] === null ? "" : r3[0], r3[1] === null ? "" : r3[1], r3[2] === null ? "" : r3[2], fmt(m3),
+          (m0 === null || m3 === null) ? "" : (m3 - m0).toFixed(1)].join("\t"));
+      }
+    }
+    var wrap = document.getElementById("copyWrap");
+    var area = document.getElementById("copyArea");
+    wrap.style.display = "block";
+    area.value = lines.join("\n");
+    area.select();
+    try { document.execCommand("copy"); } catch (e) { }
+    var fb = document.getElementById("tblFb");
+    if (fb) { fb.className = "fb ok"; fb.textContent = t("copied"); }
+  };
+
+  var as = document.getElementById("axisSlider");
+  if (as) {
+    as.oninput = function () {
+      GS.axis = parseFloat(as.value);
+      document.getElementById("axisVal").textContent = GS.axis.toFixed(1);
+      drawFrame(); renderGraphFb(); renderDots(); updateRing();
+    };
+  }
+
+  document.getElementById("limitCheck").onclick = function () { limitFb(true); };
+  document.getElementById("limitReset").onclick = function () {
+    LM.imp = [null, null, null, null]; LM.fix = [null, null, null, null];
+    LM.selI = null; LM.selF = null;
+    renderLimits();
+  };
+
+  var ms = document.getElementById("modeSwitch");
+  if (ms) {
+    var bs = ms.getElementsByTagName("button");
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = function () { SU.mode = this.getAttribute("data-mode"); renderSugar(); };
+    }
+  }
+  var sp = document.getElementById("sugarPlay");
+  if (sp) {
+    sp.onclick = function () {
+      SU.mode = SU.mode === "mouth" ? "beaker" : "mouth";
+      renderSugar();
+    };
+  }
+
+  function reveal() {
+    var cards = document.getElementsByClassName("card");
+    for (var i = 0; i < cards.length; i++) {
+      (function (idx) {
+        setTimeout(function () {
+          if (cards[idx].className.indexOf(" in") < 0) { cards[idx].className += " in"; }
+        }, 90 * idx);
+      })(i);
+    }
+  }
+
+  renderAll();
+  reveal();
+})();
+</script>
+</body>
+</html>
