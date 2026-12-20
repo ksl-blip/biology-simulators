@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <title>Aristo MC Challenge — DSE Biology</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">MC</span>
+        <div>
+          <h1>Aristo MC Challenge</h1>
+          <p class="brand-sub">DSE 生物科選擇題挑戰</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-home" class="ghost hidden" type="button">主頁</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- START SCREEN -->
+      <section id="screen-start" class="screen active">
+        <div class="hero card">
+          <div class="hero-text">
+            <span class="pill">Aristo Biology · 中英雙語</span>
+            <h2>準備好接受 MC 挑戰未？</h2>
+            <p>由 <strong id="stat-total">5,166</strong> 題 Aristo 生物科選擇題中隨機出題，即時對答案、睇提示同進度。</p>
+            <div class="hero-stats">
+              <div><strong id="stat-zh">2,583</strong><span>中文題</span></div>
+              <div><strong id="stat-en">2,583</strong><span>English</span></div>
+              <div><strong id="stat-img">1,789</strong><span>有圖題</span></div>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">🧬</div>
+        </div>
+
+        <form id="setup-form" class="card setup">
+          <div class="field-grid">
+            <label class="field">
+              <span>題目語言</span>
+              <select id="f-lang">
+                <option value="ZH">中文</option>
+                <option value="EN">English</option>
+                <option value="BOTH">中英混合</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>冊</span>
+              <select id="f-book">
+                <option value="ALL">全部冊</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>章節</span>
+              <select id="f-chapter">
+                <option value="ALL">全部章節</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>難度</span>
+              <select id="f-diff">
+                <option value="ALL">全部難度</option>
+                <option value="易">易</option>
+                <option value="中">中</option>
+                <option value="難">難</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>題數</span>
+              <select id="f-count">
+                <option value="10" selected>10 題（快速）</option>
+                <option value="20">20 題</option>
+                <option value="30">30 題</option>
+                <option value="50">50 題</option>
+                <option value="100">100 題</option>
+                <option value="ALL">全部符合</option>
+              </select>
+            </label>
+            <label class="field checkbox-field">
+              <span>計時模式</span>
+              <span class="switch-row">
+                <input type="checkbox" id="f-timer" checked>
+                <span class="switch-label">開啟（易 30s／中 45s／難 60s）</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="setup-meta">
+            <span id="available-count" class="muted">符合條件：— 題</span>
+            <label class="shuffle-row">
+              <input type="checkbox" id="f-shuffle" checked> 隨機出題
+            </label>
+          </div>
+
+          <div class="start-actions">
+            <button id="btn-start" class="primary large" type="submit">開始挑戰</button>
+            <button id="btn-review-wrong" class="secondary hidden" type="button">錯題重練</button>
+          </div>
+          <p class="small-note">提示：鍵盤 A／B／C／D 或 1–4 揀答案，H 睇提示，Enter 下一題。進度同最佳成績只會儲存喺你部裝置。</p>
+        </form>
+
+        <div class="card tip-card">
+          <h3>玩法</h3>
+          <ul>
+            <li>答啱得該題分數（易 100／中 150／難 200）；答錯或超時不扣分。</li>
+            <li>每題答完會即時顯示正解、提示同解題（如有）。</li>
+            <li>圖片題支援多張圖；部分圖片資料整理中，遇到時可略過該題。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- QUIZ SCREEN -->
+      <section id="screen-quiz" class="screen">
+        <div class="quiz-top card">
+          <div class="quiz-top-row">
+            <div class="progress-label">
+              <span id="q-progress-text">第 1 / 10 題</span>
+              <span class="badge" id="lang-badge">中文</span>
+            </div>
+            <div class="score-box">
+              <span>得分</span>
+              <strong id="score-now">0</strong>
+            </div>
+          </div>
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+          <div class="timer-row">
+            <div class="timer-bar"><div id="timer-fill" class="timer-fill"></div></div>
+            <span id="timer-text" class="timer-text">—</span>
+            <button id="btn-skip" class="ghost small hidden" type="button">略過此題（圖片待補）</button>
+          </div>
+        </div>
+
+        <article class="question-card card">
+          <div class="meta-row" id="q-meta"></div>
+          <div id="group-instruction" class="group-box hidden"></div>
+          <div id="q-stem" class="stem"></div>
+
+          <div id="q-images" class="image-area hidden"></div>
+          <div id="image-missing" class="image-missing hidden">此題原檔有圖片，圖片整理中；你可以先作答，或按「略過此題」。</div>
+
+          <div id="group-data" class="table-box hidden"></div>
+
+          <div id="q-options" class="options"></div>
+
+          <div class="question-actions">
+            <button id="btn-hint" class="ghost small" type="button">💡 提示</button>
+            <span id="hint-text" class="hint-text hidden"></span>
+          </div>
+
+          <div id="feedback" class="feedback hidden">
+            <div id="feedback-head" class="feedback-head"></div>
+            <div id="feedback-answer" class="feedback-answer"></div>
+            <div id="feedback-explain" class="feedback-explain"></div>
+          </div>
+
+          <div class="question-footer">
+            <button id="btn-next" class="primary hidden" type="button">下一題 →</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- RESULT SCREEN -->
+      <section id="screen-result" class="screen">
+        <div class="card result-card">
+          <span class="pill" id="result-pill">挑戰完成</span>
+          <h2 id="result-title">完成！</h2>
+          <p id="result-sub" class="muted"></p>
+          <div class="result-grid">
+            <div><strong id="result-score">0</strong><span>總分</span></div>
+            <div><strong id="result-correct">0</strong><span>答對</span></div>
+            <div><strong id="result-acc">0%</strong><span>準確率</span></div>
+            <div><strong id="result-time">0s</strong><span>用時</span></div>
+          </div>
+          <p id="result-best" class="small-note"></p>
+          <div class="result-actions">
+            <button id="btn-again" class="primary" type="button">再挑戰一次</button>
+            <button id="btn-back-home" class="secondary" type="button">返回主頁</button>
+          </div>
+        </div>
+
+        <div id="review-list" class="review-list"></div>
+      </section>
+    </main>
+
+    <footer class="footer">Aristo MC Challenge · 資料來源：Aristo Biology MC Question Bank</footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
