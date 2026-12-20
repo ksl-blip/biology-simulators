@@ -198,3 +198,35 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
   .checkbox-field { grid-column: span 1; }
   .progress-label { font-size: 0.86rem; }
 }
+
+/* v2: dashboard / blueprint-style controls */
+.dash-card { background: linear-gradient(135deg, #ffffff 35%, #eefaf7); }
+.dash-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.dash-head h2 { margin: 0 0 4px; font-size: 1.35rem; }
+.dash-head p { margin: 0; }
+.dash-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.dash-stats div { background: rgba(226, 243, 239, 0.75); border-radius: 12px; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
+.dash-stats strong { font-size: 1.5rem; color: var(--brand-dark); line-height: 1.15; }
+.dash-stats span { font-size: 0.76rem; color: var(--muted); }
+.review-banner { background: var(--warn-soft); color: #7c3f06; border-radius: 11px; padding: 10px 13px; font-size: 0.88rem; font-weight: 600; margin: 2px 0 12px; }
+.section-title { font-size: 0.98rem; margin: 16px 0 9px; }
+.setup .section-title:first-child { margin-top: 0; }
+.pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice-pill {
+  border: 1.5px solid var(--line); background: #fbfdfc; color: #34433e; border-radius: 999px;
+  padding: 9px 18px; font-weight: 700; font-size: 0.9rem; transition: all .12s ease;
+}
+.choice-pill:hover { border-color: #6bbdb2; background: #f1fbf8; }
+.choice-pill.active { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 4px 12px rgba(15,118,110,.22); }
+.advanced { margin: 16px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.advanced summary { cursor: pointer; color: var(--brand-dark); font-weight: 700; font-size: 0.88rem; }
+.advanced .field-grid { margin-top: 12px; }
+.q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.q-head .meta-row { margin-bottom: 0; }
+#btn-bookmark.active { background: #fff3dc; color: #9a5a06; border-color: #e9c37e; }
+@media (max-width: 700px) {
+  .dash-stats { grid-template-columns: repeat(2, 1fr); }
+  .dash-head h2 { font-size: 1.18rem; }
+  .top-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .sheet-status { margin-left: 0; }
+}
