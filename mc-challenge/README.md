@@ -4,13 +4,15 @@ DSE 生物科選擇題挑戰網頁，題庫來自 Aristo Biology MC Question Ban
 
 ## 功能
 
-- 題目語言：中文／English／中英混合
-- 按冊、章節、難度（易／中／難）篩選
-- 題數：10／20／30／50／100／全部符合
-- 計時模式：易 30 秒、中 45 秒、難 60 秒（可關閉變練習模式）
-- 隨機出題、即時對答案、顯示正解、提示、解題（如有）
-- 錯題自動儲存，可「錯題重練」
-- 本機最佳分數、鍵盤快捷鍵（A–D／1–4／H／Enter）
+- 以老師現有 Apps Script「DSE BIO MC Challenge」為藍本再加強
+- 個人稱呼；主頁儀表板：累計正確率、完成次數、待溫錯題、我的標記
+- 過去答錯嘅題目會優先重現；連續答對兩次先會移出「待溫錯題」
+- 出題範圍：全部題目／待溫錯題／我的標記／未做過
+- 每次題數：5／10／20／30 題（預設 10 題）
+- 每題限時 60 秒，亦可關閉計時做練習模式
+- 答題時可 ⭐ 標記題目、睇提示、即時對答案、顯示正解／解題
+- 進階篩選：題目語言（中／英／混合）、冊、章節、難度
+- 本機最佳分數、錯題回顧、鍵盤快捷鍵（A–D／1–4／H／Enter）
 - 手機／平板／電腦響應式版面
 
 ## 檔案
@@ -19,6 +21,7 @@ DSE 生物科選擇題挑戰網頁，題庫來自 Aristo Biology MC Question Ban
 - `styles.css`：樣式
 - `app.js`：出題／計時／計分／錯題邏輯
 - `data.js`：題庫資料（`window.MC_QUESTIONS`，5,166 題）
+- `sheet-config.js`：Google Sheet 即時題庫設定
 - `images/`：已抽取嘅題目圖片
 - `favicon.svg`：網站圖示
 
@@ -68,6 +71,13 @@ python -m http.server 8765
 ### 本機 Excel 重新產生（可選）
 
 如果仍然想用 Excel 做離線版本，改完 `Aristo_MC_game_qbank.xlsx` 後重新產生 `data.js` 就可以；在線版建議用上面 Google Sheet 方法。
+
+## 與 Apps Script 版本的分別
+
+- 題庫：GitHub 版內建 Aristo 中英雙語 **5,166 題**；Apps Script 版現時為 539 題。
+- 登入／名單：Apps Script 版用 Google 帳戶、老師名單同步；GitHub 靜態版目前用**本機 localStorage** 儲存稱呼、進度、錯題、標記（同一部裝置同一瀏覽器會保留），唔需要登入。
+- 跨裝置同步、老師後台／全班統計：需要再接 Google 登入或雲端資料庫，屬下一階段。
+- 題目更新：GitHub 版已支援 **Google Sheet 即時同步**，改 Sheet 後 Refresh 即見。
 
 ## 圖片狀態
 
