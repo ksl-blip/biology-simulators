@@ -39,6 +39,36 @@ python -m http.server 8765
 
 `https://ksl-blip.github.io/biology-simulators/mc-challenge/`
 
+## 快速更新題目內容（Google Sheet 即時同步）
+
+唔想每次改完題目都要改 HTML／重新上載，可以用 Google Sheet 做即時題庫：
+
+1. 將 `Aristo_MC_game_qbank.xlsx` 的「遊戲題庫」分頁上載到 Google Drive，用 Google Sheets 打開。
+2. 分享設定：**知道連結的任何人可檢視**。
+3. 複製 Google Sheet 網址入面嘅 ID，填去 `sheet-config.js`：
+   ```js
+   window.MC_SHEET_CONFIG = {
+     sheetId: '你的GoogleSheetID',
+     sheetName: '遊戲題庫',
+     gid: '',
+   };
+   ```
+4. 之後直接喺 Google Sheet 加題／改字／改答案／改解題，網站 Refresh 就會讀最新內容，**唔需要再改網頁或重新上載**。
+5. 如果 Google Sheet 暫時連唔到，網站會自動用返 `data.js` 內建題庫，唔會白畫面。
+
+### 快速加新題目
+
+只需在 Google Sheet 加一行，欄名跟「遊戲題庫」分頁（題目ID、語言、冊、章號、題幹、A、B、C、D、正解…）。另外支援圖片 URL 欄，方便新題目唔使改 GitHub：
+
+- `題幹圖片URL`、`選項A圖片URL`、`選項B圖片URL`、`選項C圖片URL`、`選項D圖片URL`
+- 或 `圖片連結1`、`圖片連結2`、`圖片URL`（多張用 `;` 分隔）
+- 貼 Google Drive 分享連結都得，App 會自動轉做 thumbnail 顯示（記得檔案要「知道連結者可檢視」）
+- 新題目可以填 `解題`、`提示`、`題組指示`、`題組資料/表格`；留空都唔會壞。
+
+### 本機 Excel 重新產生（可選）
+
+如果仍然想用 Excel 做離線版本，改完 `Aristo_MC_game_qbank.xlsx` 後重新產生 `data.js` 就可以；在線版建議用上面 Google Sheet 方法。
+
 ## 圖片狀態
 
 Aristo 題庫有 1,789 題標記「有圖」；現時已附圖嘅係先前抽取嘅樣本題（12 題有實際圖片檔，另有部分題目有解題樣本）。其餘圖片題在 App 會顯示「圖片整理中」，並提供「略過此題」按鈕；下一階段會批次由原檔 PDF／DOCX 渲染裁切補齊全部圖片。

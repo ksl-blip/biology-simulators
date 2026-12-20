@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const DATA = Array.isArray(window.MC_QUESTIONS) ? window.MC_QUESTIONS : [];
+  let DATA = Array.isArray(window.MC_QUESTIONS) ? window.MC_QUESTIONS : [];
   const $ = (id) => document.getElementById(id);
   const STORAGE = {
     wrong: 'aristo_mc_wrong_v1',
@@ -45,6 +45,138 @@
 
   const BOOK_ORDER = ['1A', '1B', '2A', '2B', '2C', '3', '4', '5', '6', '7', '8'];
   function bookRank(b) { const i = BOOK_ORDER.indexOf(b); return i < 0 ? 99 : i; }
+
+  function normalizeImageUrl(name) {
+    const s = String(name == null ? '' : name).trim();
+    if (!s) return '';
+    if (/^data:/i.test(s)) return s;
+    if (/^https?:\/\//i.test(s)) {
+      const m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([A-Za-z0-9_-]+)/);
+      if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`;
+      return s;
+    }
+    return 'images/' + encodeURIComponent(s);
+  }
+
+  function cellVal(cell) {
+    if (!cell) return '';
+    if (typeof cell.v === 'string') return cell.v.trim();
+    if (cell.f != null && cell.f !== '') return String(cell.f).trim();
+    if (cell.v != null) return String(cell.v).trim();
+    return '';
+  }
+
+  function parseGvizTable(gviz) {
+    const table = gviz && gviz.table;
+    if (!table) return [];
+    let cols = (table.cols || []).map(c => String((c && (c.label || c.id)) || '').trim());
+    let rawRows = (table.rows || []).slice();
+    if (cols.filter(Boolean).length < 5 && rawRows.length) {
+      cols = (rawRows[0].c || []).map(cellVal);
+      rawRows = rawRows.slice(1);
+    }
+    const col = {};
+    cols.forEach((name, i) => { if (name && col[name] == null) col[name] = i; });
+    const get = (cells, name) => {
+      const i = col[name];
+      if (i == null) return '';
+      const cell = cells[i];
+      return cell ? cellVal(cell) : '';
+    };
+    const records = [];
+    for (const row of rawRows) {
+      const cells = row.c || [];
+      const id = get(cells, '題目ID') || get(cells, 'id');
+      const question = get(cells, '題幹') || get(cells, 'question');
+      if (!id || !question) continue;
+      const langRaw = (get(cells, '語言') || get(cells, 'lang')).toUpperCase();
+      const lang = langRaw === 'EN' || langRaw === 'ZH' ? langRaw : (/[\u4e00-\u9fff]/.test(question) ? 'ZH' : 'EN');
+      const book = get(cells, '冊') || get(cells, 'book');
+      const ch = get(cells, '章號') || get(cells, '課次') || get(cells, 'ch');
+      const difficulty = get(cells, '難度') || '中';
+      const diffMap = { '易': 1, '中': 2, '難': 3 };
+      const diffScore = Number(get(cells, '難度分')) || diffMap[difficulty] || 2;
+      const timeLimit = Number(get(cells, '限時(秒)')) || (diffScore === 1 ? 30 : diffScore === 3 ? 60 : 45);
+      const points = Number(get(cells, '分數')) || (diffScore === 1 ? 100 : diffScore === 3 ? 200 : 150);
+      const opts = {
+        A: get(cells, 'A'), B: get(cells, 'B'), C: get(cells, 'C'), D: get(cells, 'D'),
+      };
+      const answer = (get(cells, '正解') || get(cells, '答案')).toUpperCase();
+      const answerText = get(cells, '正解文字') || opts[answer] || '';
+      const images = [];
+      const imageCols = ['題幹圖片URL', '選項A圖片URL', '選項B圖片URL', '選項C圖片URL', '選項D圖片URL',
+        '圖片連結1', '圖片連結2', '圖片連結', '圖片URL', '圖片檔名', '題幹圖片檔名',
+        '選項A圖片檔名', '選項B圖片檔名', '選項C圖片檔名', '選項D圖片檔名'];
+      for (const cname of imageCols) {
+        const raw = get(cells, cname);
+        if (!raw) continue;
+        for (const part of raw.split(/[;\n]+/).map(x => x.trim()).filter(Boolean)) {
+          if (!images.includes(part)) images.push(part);
+        }
+      }
+      const hasImage = (get(cells, '有圖') === '有') || images.length > 0 || Object.values(opts).some(v => v.includes('[圖片選項]'));
+      records.push({
+        id, lang, book, ch, chEn: get(cells, '章節_EN'), chZh: get(cells, '章節_ZH'),
+        version: get(cells, '版本'), difficulty, diffScore, timeLimit, points,
+        question, options: opts, answer, answerText,
+        hint: get(cells, '提示'), explanation: get(cells, '解題'),
+        groupInstruction: get(cells, '題組指示'), groupData: get(cells, '題組資料/表格') || get(cells, '題組資料'),
+        hasImage, images, skill: get(cells, '評核技能') || get(cells, '技巧'),
+        skillScore: get(cells, '評核分數'), tag: get(cells, '標籤'), sourceFile: get(cells, '來源檔'),
+      });
+    }
+    return records;
+  }
+
+  function loadSheetData(sheetId, sheetName, gid, timeoutMs = 9000) {
+    return new Promise(resolve => {
+      if (!sheetId) { resolve(null); return; }
+      const cb = '__mcSheet_' + Math.random().toString(36).slice(2);
+      const script = document.createElement('script');
+      let done = false;
+      const finish = (data) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try { delete window[cb]; } catch { window[cb] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+        resolve(data);
+      };
+      const timer = setTimeout(() => finish(null), timeoutMs);
+      window[cb] = (gviz) => {
+        try { finish(parseGvizTable(gviz)); } catch { finish(null); }
+      };
+      const base = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json;responseHandler=${cb}&headers=1&t=${Date.now()}`;
+      script.src = gid ? `${base}&gid=${encodeURIComponent(gid)}` : `${base}&sheet=${encodeURIComponent(sheetName || '題庫')}`;
+      script.onerror = () => finish(null);
+      document.head.appendChild(script);
+    });
+  }
+
+  function getSheetConfig() {
+    const p = new URLSearchParams(location.search);
+    const cfg = window.MC_SHEET_CONFIG || {};
+    return {
+      sheetId: p.get('sheet') || cfg.sheetId || '',
+      sheetName: p.get('sheetName') || cfg.sheetName || '遊戲題庫',
+      gid: p.get('gid') || cfg.gid || '',
+    };
+  }
+
+  function setSheetStatus(html, cls) {
+    const el = $('sheet-status');
+    if (!el) return;
+    if (!html) { el.classList.add('hidden'); return; }
+    el.innerHTML = html;
+    el.className = 'sheet-status ' + (cls || '');
+  }
+
+  function refreshDataViews() {
+    initStats();
+    populateBooks();
+    populateChapters();
+    updateAvailable();
+  }
 
   function initStats() {
     const zh = DATA.filter(q => q.lang === 'ZH').length;
@@ -244,7 +376,7 @@
     const missingBox = $('image-missing');
     const imgs = Array.isArray(q.images) ? q.images.filter(Boolean) : [];
     if (imgs.length) {
-      imgBox.innerHTML = imgs.map(name => `<img src="images/${encodeURIComponent(name)}" alt="${escapeHtml(q.id)} 圖片" loading="lazy">`).join('');
+      imgBox.innerHTML = imgs.map(name => `<img src="${escapeHtml(normalizeImageUrl(name))}" alt="${escapeHtml(q.id)} 圖片" loading="lazy">`).join('');
       imgBox.classList.remove('hidden');
       missingBox.classList.add('hidden');
     } else {
@@ -463,6 +595,28 @@
     bindEvents();
     updateAvailable();
     showScreen('start');
+    initLiveSheet();
+  }
+
+  async function initLiveSheet() {
+    const cfg = getSheetConfig();
+    if (!cfg.sheetId) {
+      setSheetStatus(`內建題庫 · ${DATA.length.toLocaleString()} 題`, 'bundled');
+      return;
+    }
+    setSheetStatus('⏳ 連線 Google Sheet…', '');
+    const rows = await loadSheetData(cfg.sheetId, cfg.sheetName, cfg.gid);
+    if (rows && rows.length) {
+      DATA = rows;
+      refreshDataViews();
+      setSheetStatus(`🌐 Google Sheet 即時題庫 · ${rows.length.toLocaleString()} 題`, 'live');
+    } else {
+      setSheetStatus(`使用內建題庫（Google Sheet 暫時讀取失敗）`, 'bundled');
+    }
+  }
+
+  if (new URLSearchParams(location.search).has('debug')) {
+    window.MC_APP_DEBUG = { parseGvizTable, loadSheetData, getData: () => DATA };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
