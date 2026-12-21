@@ -347,22 +347,28 @@
   function loadSheetData(sheetId, sheetName, gid, timeoutMs = 9000) {
     return new Promise(resolve => {
       if (!sheetId) { resolve(null); return; }
-      const cb = '__mcSheet_' + Math.random().toString(36).slice(2);
       const script = document.createElement('script');
       let done = false;
+      const gns = window.google = window.google || {};
+      gns.visualization = gns.visualization || {};
+      gns.visualization.Query = gns.visualization.Query || {};
+      const prevSetResponse = gns.visualization.Query.setResponse;
       const finish = (data) => {
         if (done) return;
         done = true;
         clearTimeout(timer);
-        try { delete window[cb]; } catch { window[cb] = undefined; }
+        try {
+          if (prevSetResponse) gns.visualization.Query.setResponse = prevSetResponse;
+          else delete gns.visualization.Query.setResponse;
+        } catch {}
         if (script.parentNode) script.parentNode.removeChild(script);
         resolve(data);
       };
       const timer = setTimeout(() => finish(null), timeoutMs);
-      window[cb] = (gviz) => {
+      gns.visualization.Query.setResponse = (gviz) => {
         try { finish(parseGvizTable(gviz)); } catch { finish(null); }
       };
-      const base = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json;responseHandler=${cb}&headers=1&t=${Date.now()}`;
+      const base = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json&headers=1&t=${Date.now()}`;
       script.src = gid ? `${base}&gid=${encodeURIComponent(gid)}` : `${base}&sheet=${encodeURIComponent(sheetName || '遊戲題庫')}`;
       script.onerror = () => finish(null);
       document.head.appendChild(script);

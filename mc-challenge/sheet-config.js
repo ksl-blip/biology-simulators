@@ -17,7 +17,7 @@
     或者 圖片連結1／圖片連結2／圖片URL（多張用 ; 分隔）
 */
 window.MC_SHEET_CONFIG = {
-  sheetId: '',
+  sheetId: '1fErWvEl7emfNQZ-ov77qMI32xkW-W-xQZCmI1mgEGVw',
   sheetName: '遊戲題庫',
   gid: '',
 };
