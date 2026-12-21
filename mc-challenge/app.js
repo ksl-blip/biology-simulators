@@ -680,17 +680,39 @@
 
     const imgBox = $('q-images');
     const missingBox = $('image-missing');
-    const imgs = Array.isArray(q.images) ? q.images.filter(Boolean) : [];
+    const skipBtn = $('btn-skip');
+    let imgs = Array.isArray(q.images) ? q.images.filter(Boolean) : [];
+    if (!imgs.length && q.hasImage) imgs = [`ARISTO-${q.lang}-${q.id}.webp`];
+    imgBox.innerHTML = '';
     if (imgs.length) {
-      imgBox.innerHTML = imgs.map(name => `<img src="${escapeHtml(normalizeImageUrl(name))}" alt="${escapeHtml(q.id)} 圖片" loading="lazy">`).join('');
       imgBox.classList.remove('hidden');
       missingBox.classList.add('hidden');
+      skipBtn.classList.add('hidden');
+      let failed = 0;
+      const showMissing = () => {
+        if (failed >= imgs.length) {
+          imgBox.classList.add('hidden');
+          missingBox.classList.toggle('hidden', !q.hasImage);
+          skipBtn.classList.toggle('hidden', !q.hasImage);
+        }
+      };
+      imgs.forEach(name => {
+        const im = document.createElement('img');
+        im.loading = 'lazy';
+        im.alt = q.id + ' 圖片';
+        im.src = normalizeImageUrl(name);
+        im.addEventListener('error', () => {
+          failed += 1;
+          im.remove();
+          showMissing();
+        });
+        imgBox.appendChild(im);
+      });
     } else {
-      imgBox.innerHTML = '';
       imgBox.classList.add('hidden');
       missingBox.classList.toggle('hidden', !q.hasImage);
+      skipBtn.classList.toggle('hidden', !q.hasImage);
     }
-    $('btn-skip').classList.toggle('hidden', !(q.hasImage && !imgs.length));
 
     const gd = String(q.groupData || '').trim();
     const gdBox = $('group-data');
