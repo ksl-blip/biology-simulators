@@ -31,9 +31,9 @@
           <div class="dash-head">
             <div>
               <h2>你好，<span id="profile-name">同學</span></h2>
-              <p class="muted small" id="profile-sub">今日繼續挑戰 DSE 生物 MC，答錯嘅題目會優先再出。</p>
+              <p class="muted small" id="profile-sub">班別：未設定（老師匯入名單後會自動顯示）</p>
             </div>
-            <button id="btn-edit-name" class="ghost small" type="button">設定稱呼</button>
+            <button id="btn-edit-name" class="ghost small" type="button">設定稱呼／班別</button>
           </div>
           <div class="dash-stats">
             <div><strong id="stat-acc">0%</strong><span>累計正確率</span></div>
@@ -118,6 +118,38 @@
           <p class="small-note">提示：鍵盤 A／B／C／D 或 1–4 揀答案，H 睇提示，Enter 下一題。進度同統計只會儲存喺你部裝置。</p>
         </form>
 
+        <section class="card mock-card">
+          <h3 class="section-title">自選卷別模式：獨立表現報告</h3>
+          <p class="small-note">只統計「模擬卷」模式（整卷 36 題、36 分鐘）的成績，與其他模式練習分開計算。滿分一律以卷面 36 題計，中途退出或逾時未作答的題目當 0 分。</p>
+          <div class="mock-controls">
+            <label class="field">
+              <span>卷別範圍</span>
+              <select id="mock-paper"><option value="ALL">全部冊</option></select>
+            </label>
+            <label class="field">
+              <span>題目語言</span>
+              <select id="mock-lang">
+                <option value="ZH">中文</option>
+                <option value="EN">English</option>
+                <option value="BOTH">中英混合</option>
+              </select>
+            </label>
+            <button id="btn-start-mock" class="primary" type="button">開始模擬卷</button>
+          </div>
+        </section>
+
+        <section class="card feature-card">
+          <h3>我的數據</h3>
+          <p>累計正確率、強項與弱項（課次／技巧）、統計圖與每次測驗紀錄。</p>
+          <button id="btn-open-data" class="secondary wide" type="button">開啟我的數據</button>
+        </section>
+
+        <section class="card feature-card">
+          <h3>老師後台</h3>
+          <p>查看全班完成情況、分數、用時與逐題作答分佈。（本機示範：同學在同一部裝置切換身份，資料存於此瀏覽器）</p>
+          <button id="btn-open-teacher" class="secondary wide" type="button">開啟老師監察頁</button>
+        </section>
+
         <div class="card tip-card">
           <h3>玩法</h3>
           <ul>
@@ -136,9 +168,10 @@
             <div class="progress-label">
               <span id="q-progress-text">第 1 / 10 題</span>
               <span class="badge" id="lang-badge">中文</span>
+              <span class="badge" id="mode-badge">練習</span>
             </div>
             <div class="score-box">
-              <span>得分</span>
+              <span id="score-label">得分</span>
               <strong id="score-now">0</strong>
             </div>
           </div>
@@ -202,9 +235,80 @@
         </div>
         <div id="review-list" class="review-list"></div>
       </section>
+
+      <!-- MY DATA SCREEN -->
+      <section id="screen-data" class="screen">
+        <div class="screen-head card">
+          <div>
+            <span class="pill">我的數據</span>
+            <h2>學習表現報告</h2>
+          </div>
+          <button id="btn-data-back" class="ghost" type="button">返回主頁</button>
+        </div>
+        <div class="card">
+          <div class="result-grid data-summary">
+            <div><strong id="data-acc">0%</strong><span>累計正確率</span></div>
+            <div><strong id="data-attempts">0</strong><span>累計題數</span></div>
+            <div><strong id="data-time">0秒</strong><span>累計用時</span></div>
+            <div><strong id="data-completions">0</strong><span>測驗次數</span></div>
+          </div>
+          <p class="small-note" id="data-student-line"></p>
+          <div class="start-actions">
+            <button id="btn-data-mock" class="secondary" type="button">開始模擬卷</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">自選卷別模式：獨立表現報告</h3>
+          <p class="small-note">只統計「模擬卷」模式（36 題、36 分鐘）的成績，與其他模式分開計算。滿分以卷面 36 題計。</p>
+          <div id="mock-report" class="mock-report"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">強項與弱項（課次／技巧）</h3>
+          <div id="strength-weakness"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">統計圖</h3>
+          <div id="charts"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">每次測驗紀錄</h3>
+          <div id="history-list"></div>
+        </div>
+      </section>
+
+      <!-- TEACHER SCREEN -->
+      <section id="screen-teacher" class="screen">
+        <div class="screen-head card">
+          <div>
+            <span class="pill">老師後台</span>
+            <h2>全班監察（本機示範）</h2>
+          </div>
+          <button id="btn-teacher-back" class="ghost" type="button">返回主頁</button>
+        </div>
+        <div class="card">
+          <h3 class="section-title">匯入學生名單</h3>
+          <p class="small-note">每行一位，格式「班別,姓名」或「姓名,班別」都可以；例如 <code>2A,陳大文</code>。匯入後可在下面切換身份測試。</p>
+          <textarea id="roster-input" rows="4" placeholder="2A,陳大文&#10;2A,李小明&#10;2B,王美美"></textarea>
+          <div class="start-actions">
+            <button id="btn-import-roster" class="primary" type="button">匯入名單</button>
+            <button id="btn-clear-roster" class="secondary" type="button">清除名單</button>
+            <button id="btn-recalc" class="ghost" type="button">重算統計</button>
+          </div>
+          <div id="roster-list" class="roster-list"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">全班完成情況</h3>
+          <div id="teacher-table" class="table-scroll"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">逐題作答分佈</h3>
+          <p class="small-note">只顯示有作答紀錄的題目；按作答次數排序，最多顯示 120 題。</p>
+          <div id="teacher-questions" class="question-dist"></div>
+        </div>
+      </section>
     </main>
 
-    <footer class="footer">Aristo MC Challenge · DSE Biology MC 挑戰</footer>
+    <footer class="footer">Aristo MC Challenge · 題目來源：Aristo Biology MC Question Bank（中英 5,166 題）</footer>
   </div>
 
   <script src="sheet-config.js"></script>
