@@ -2,16 +2,22 @@
   'use strict';
 
   let DATA = Array.isArray(window.MC_QUESTIONS) ? window.MC_QUESTIONS : [];
+  let DATA_MAP = new Map();
   const $ = (id) => document.getElementById(id);
+
   const STORAGE = {
-    progress: 'aristo_mc_progress_v2',
-    profile: 'aristo_mc_profile_v2',
-    completions: 'aristo_mc_completions_v2',
-    best: 'aristo_mc_best_v1',
-    legacyWrong: 'aristo_mc_wrong_v1',
+    profiles: 'aristo_mc_profiles_v3',
+    active: 'aristo_mc_active_v3',
+    roster: 'aristo_mc_roster_v3',
+    legacyProgress: 'aristo_mc_progress_v2',
+    legacyProfile: 'aristo_mc_profile_v2',
+    legacyCompletions: 'aristo_mc_completions_v2',
+    legacyBest: 'aristo_mc_best_v1',
+    legacyHistory: 'aristo_mc_history_v1',
   };
 
   const state = {
+    // quiz
     questions: [],
     idx: 0,
     score: 0,
@@ -20,19 +26,30 @@
     selected: null,
     answered: false,
     timed: true,
+    mode: 'quick',
     config: null,
     timerId: null,
     timerDeadline: 0,
     timerLimit: 0,
     quizStart: 0,
+    mockSelections: [],
+    completedThisQuiz: false,
+    // setup
     count: 10,
     scope: 'all',
+    // profiles
+    profiles: {},
+    roster: [],
     profile: '同學',
     progress: {},
     completions: 0,
-    completedThisQuiz: false,
+    best: 0,
+    history: [],
+    mockReports: {},
+    totalTimeSec: 0,
   };
 
+  // ---------- storage / profiles ----------
   function safeGet(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -42,47 +59,136 @@
   function safeSet(key, value) {
     try { localStorage.setItem(key, String(value)); } catch {}
   }
-  function loadProgress() {
+  function safeJson(key, fallback) {
     try {
-      const obj = JSON.parse(safeGet(STORAGE.progress, '{}'));
-      return obj && typeof obj === 'object' ? obj : {};
-    } catch { return {}; }
+      const raw = safeGet(key, null);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch { return fallback; }
   }
-  function saveProgress() {
-    try { localStorage.setItem(STORAGE.progress, JSON.stringify(state.progress)); } catch {}
+  function makeProfile(name) {
+    return { class: '', progress: {}, completions: 0, best: 0, history: [], mockReports: {}, mockDetail: {}, totalTimeSec: 0 };
   }
-  function loadProfile() {
-    try { return JSON.parse(safeGet(STORAGE.profile, '"同學"')) || '同學'; } catch { return '同學'; }
+  function ensureProfileShape(p) {
+    if (!p || typeof p !== 'object') p = makeProfile('');
+    if (typeof p.class !== 'string') p.class = '';
+    if (!p.progress || typeof p.progress !== 'object') p.progress = {};
+    if (!Array.isArray(p.history)) p.history = [];
+    if (!p.mockReports || typeof p.mockReports !== 'object') p.mockReports = {};
+    if (!p.mockDetail || typeof p.mockDetail !== 'object') p.mockDetail = {};
+    p.completions = Number(p.completions) || 0;
+    p.best = Number(p.best) || 0;
+    p.totalTimeSec = Number(p.totalTimeSec) || 0;
+    return p;
   }
-  function saveProfile() { safeSet(STORAGE.profile, JSON.stringify(state.profile)); }
-  function loadNum(key, fallback = 0) {
-    const v = Number(safeGet(key, fallback));
-    return Number.isFinite(v) ? v : fallback;
-  }
-  function saveNum(key, v) { safeSet(key, v); }
-  function keyOf(q) { return q.lang + ':' + q.id; }
-  function recOf(q) { return state.progress[keyOf(q)]; }
-  function ensureRec(q) {
-    const k = keyOf(q);
-    if (!state.progress[k] || typeof state.progress[k] !== 'object') {
-      state.progress[k] = { attempts: 0, correct: 0, wrong: 0, streak: 0, inReview: false, marked: false, lastSeen: 0 };
+  function loadPersistentData() {
+    let profiles = safeJson(STORAGE.profiles, null);
+    let roster = safeJson(STORAGE.roster, []);
+    let active = safeGet(STORAGE.active, '');
+    if (!Array.isArray(roster)) roster = [];
+    if (!profiles || typeof profiles !== 'object' || !Object.keys(profiles).length) {
+      // migrate old v1/v2 local data if present
+      profiles = {};
+      let oldName = '同學';
+      try {
+        const oldNameRaw = safeGet(STORAGE.legacyProfile, '');
+        if (oldNameRaw) {
+          const parsed = JSON.parse(oldNameRaw);
+          if (typeof parsed === 'string' && parsed.trim()) oldName = parsed.trim();
+        }
+      } catch {}
+      const p = makeProfile(oldName);
+      p.progress = safeJson(STORAGE.legacyProgress, {}) || {};
+      p.completions = Number(safeGet(STORAGE.legacyCompletions, 0)) || 0;
+      p.best = Number(safeGet(STORAGE.legacyBest, 0)) || 0;
+      profiles[oldName] = p;
+      active = oldName;
     }
-    const r = state.progress[k];
+    for (const name of Object.keys(profiles)) ensureProfileShape(profiles[name]);
+    if (!active || !profiles[active]) {
+      active = roster[0]?.name || Object.keys(profiles)[0] || '同學';
+      if (!profiles[active]) profiles[active] = makeProfile(active);
+    }
+    state.profiles = profiles;
+    state.roster = roster.filter(r => r && typeof r.name === 'string').map(r => ({ name: r.name.trim(), class: String(r.class || '').trim() })).filter(r => r.name);
+    state.profile = active;
+    for (const r of state.roster) {
+      if (!state.profiles[r.name]) state.profiles[r.name] = makeProfile(r.name);
+      ensureProfileShape(state.profiles[r.name]);
+      if (r.class && !state.profiles[r.name].class) state.profiles[r.name].class = r.class;
+    }
+    loadActiveProfileToState();
+    savePersistentMeta();
+  }
+  function loadActiveProfileToState() {
+    const p = ensureProfileShape(state.profiles[state.profile] || (state.profiles[state.profile] = makeProfile(state.profile)));
+    state.progress = p.progress;
+    state.completions = p.completions;
+    state.best = p.best;
+    state.history = p.history;
+    state.mockReports = p.mockReports;
+    state.totalTimeSec = p.totalTimeSec;
+  }
+  function savePersistentMeta() {
+    try {
+      localStorage.setItem(STORAGE.profiles, JSON.stringify(state.profiles));
+      localStorage.setItem(STORAGE.roster, JSON.stringify(state.roster));
+      localStorage.setItem(STORAGE.active, state.profile);
+    } catch {}
+  }
+  function saveActiveProfile() {
+    const p = ensureProfileShape(state.profiles[state.profile] || (state.profiles[state.profile] = makeProfile(state.profile)));
+    p.progress = state.progress;
+    p.completions = state.completions;
+    p.best = state.best;
+    p.history = state.history;
+    p.mockReports = state.mockReports;
+    p.totalTimeSec = state.totalTimeSec;
+    savePersistentMeta();
+  }
+  function switchProfile(name) {
+    const clean = String(name || '').trim().slice(0, 40);
+    if (!clean) return;
+    if (clean === state.profile) return;
+    saveActiveProfile();
+    if (!state.profiles[clean]) state.profiles[clean] = makeProfile(clean);
+    ensureProfileShape(state.profiles[clean]);
+    const rosterEntry = state.roster.find(r => r.name === clean);
+    if (rosterEntry?.class && !state.profiles[clean].class) state.profiles[clean].class = rosterEntry.class;
+    state.profile = clean;
+    loadActiveProfileToState();
+    saveActiveProfile();
+  }
+  function classOf(name) {
+    const p = state.profiles[name];
+    const r = state.roster.find(x => x.name === name);
+    return String((p && p.class) || (r && r.class) || '').trim();
+  }
+
+  function keyOf(q) { return q.lang + ':' + q.id; }
+  function recOf(q, progress = state.progress) { return progress[keyOf(q)]; }
+  function ensureRec(q, progress = state.progress) {
+    const k = keyOf(q);
+    if (!progress[k] || typeof progress[k] !== 'object') {
+      progress[k] = { attempts: 0, correct: 0, wrong: 0, streak: 0, inReview: false, marked: false, lastSeen: 0, choices: { A: 0, B: 0, C: 0, D: 0, timeout: 0, skipped: 0 } };
+    }
+    const r = progress[k];
     if (typeof r.attempts !== 'number') r.attempts = 0;
     if (typeof r.correct !== 'number') r.correct = 0;
     if (typeof r.wrong !== 'number') r.wrong = 0;
     if (typeof r.streak !== 'number') r.streak = 0;
     if (typeof r.inReview !== 'boolean') r.inReview = false;
     if (typeof r.marked !== 'boolean') r.marked = false;
+    if (!r.choices || typeof r.choices !== 'object') r.choices = { A: 0, B: 0, C: 0, D: 0, timeout: 0, skipped: 0 };
+    for (const k2 of ['A', 'B', 'C', 'D', 'timeout', 'skipped']) if (typeof r.choices[k2] !== 'number') r.choices[k2] = 0;
     return r;
   }
   function isInReview(q) { const r = recOf(q); return !!(r && r.inReview); }
   function isMarked(q) { const r = recOf(q); return !!(r && r.marked); }
   function isUntried(q) { const r = recOf(q); return !r || (r.attempts || 0) === 0; }
 
-  function totalStats() {
+  function totalStats(progress = state.progress) {
     let attempts = 0, correct = 0, review = 0, marked = 0;
-    for (const r of Object.values(state.progress)) {
+    for (const r of Object.values(progress || {})) {
       if (!r || typeof r !== 'object') continue;
       attempts += Number(r.attempts) || 0;
       correct += Number(r.correct) || 0;
@@ -92,8 +198,64 @@
     return { attempts, correct, review, marked, accuracy: attempts ? Math.round((correct / attempts) * 100) : 0 };
   }
 
+  // ---------- helpers ----------
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function formatDuration(sec) {
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    if (sec < 60) return `${sec} 秒`;
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    if (h > 0) return `${h} 小時 ${m} 分`;
+    return `${m} 分 ${s} 秒`;
+  }
+  function formatDateTime(ts) {
+    if (!ts) return '—';
+    const d = new Date(ts);
+    if (Number.isNaN(d.getTime())) return '—';
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  function formatClock(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
   const BOOK_ORDER = ['1A', '1B', '2A', '2B', '2C', '3', '4', '5', '6', '7', '8'];
   function bookRank(b) { const i = BOOK_ORDER.indexOf(b); return i < 0 ? 99 : i; }
+  function booksList() {
+    return [...new Set(DATA.map(q => q.book).filter(Boolean))].sort((a, b) => bookRank(a) - bookRank(b));
+  }
+
+  const SKILL_CANON = {
+    '明白基本概念': '明白基本概念', '明白基礎概念': '明白基本概念',
+    'Understanding basic concepts': '明白基本概念', 'Understanding basic concept': '明白基本概念',
+    '實驗技巧': '實驗技巧', 'Practical skills': '實驗技巧',
+    '運用概念': '運用概念', 'Applying concepts': '運用概念',
+    '運算技巧': '運算技巧', 'Mathematical skills': '運算技巧', 'Mathematic skills': '運算技巧',
+    '數據分析': '數據分析', 'Analysing data': '數據分析', '分析數據': '數據分析',
+    '批判思考': '批判思考', 'Critical thinking': '批判思考',
+  };
+  function skillLabel(q) {
+    const raw = String(q.skill || q.skillRaw || '').trim();
+    return SKILL_CANON[raw] || raw || '未分類';
+  }
+  function chapterLabel(q) {
+    return String(q.chZh || q.chEn || (q.ch ? `第${q.ch}章` : '未分類')).trim();
+  }
 
   function normalizeImageUrl(name) {
     const s = String(name == null ? '' : name).trim();
@@ -101,12 +263,13 @@
     if (/^data:/i.test(s)) return s;
     if (/^https?:\/\//i.test(s)) {
       const m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([A-Za-z0-9_-]+)/);
-      if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`;
+      if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=1200`;
       return s;
     }
     return 'images/' + encodeURIComponent(s);
   }
 
+  // ---------- Google Sheet live sync ----------
   function cellVal(cell) {
     if (!cell) return '';
     if (typeof cell.v === 'string') return cell.v.trim();
@@ -114,7 +277,6 @@
     if (cell.v != null) return String(cell.v).trim();
     return '';
   }
-
   function parseGvizTable(gviz) {
     const table = gviz && gviz.table;
     if (!table) return [];
@@ -142,10 +304,11 @@
       const lang = langRaw === 'EN' || langRaw === 'ZH' ? langRaw : (/[\u4e00-\u9fff]/.test(question) ? 'ZH' : 'EN');
       const book = get(cells, '冊') || get(cells, 'book');
       const ch = get(cells, '章號') || get(cells, '課次') || get(cells, 'ch');
+      const chZh = get(cells, '章節_ZH');
+      const chEn = get(cells, '章節_EN');
       const difficulty = get(cells, '難度') || '中';
       const diffMap = { '易': 1, '中': 2, '難': 3 };
       const diffScore = Number(get(cells, '難度分')) || diffMap[difficulty] || 2;
-      const timeLimit = 60;
       const points = Number(get(cells, '分數')) || (diffScore === 1 ? 100 : diffScore === 3 ? 200 : 150);
       const opts = { A: get(cells, 'A'), B: get(cells, 'B'), C: get(cells, 'C'), D: get(cells, 'D') };
       const answer = (get(cells, '正解') || get(cells, '答案')).toUpperCase();
@@ -163,18 +326,24 @@
       }
       const hasImage = (get(cells, '有圖') === '有') || images.length > 0 || Object.values(opts).some(v => v.includes('[圖片選項]'));
       records.push({
-        id, lang, book, ch, chEn: get(cells, '章節_EN'), chZh: get(cells, '章節_ZH'),
-        version: get(cells, '版本'), difficulty, diffScore, timeLimit, points,
+        id, gameId: get(cells, '遊戲ID'), lang, book, ch, chNum: get(cells, '課次'),
+        chEn, chZh, version: get(cells, '版本'), year: get(cells, '年份'),
+        questionNo: get(cells, '題號'), level: get(cells, '關卡'), status: get(cells, '狀態'),
+        difficulty, diffScore, timeLimit: 60, points,
         question, options: opts, answer, answerText,
         hint: get(cells, '提示'), explanation: get(cells, '解題'),
-        groupInstruction: get(cells, '題組指示'), groupData: get(cells, '題組資料/表格') || get(cells, '題組資料'),
-        hasImage, images, skill: get(cells, '評核技能') || get(cells, '技巧'),
-        skillScore: get(cells, '評核分數'), tag: get(cells, '標籤'), sourceFile: get(cells, '來源檔'),
+        groupInstruction: get(cells, '題組指示'),
+        groupData: get(cells, '題組資料/表格') || get(cells, '題組資料'),
+        hasImage, images,
+        skill: get(cells, '評核技能') || get(cells, '技巧'),
+        skillRaw: get(cells, '技巧'), skillScore: get(cells, '評核分數'),
+        tag: get(cells, '標籤'), cityAccuracy: get(cells, '全港答對率'),
+        wrongReasons: { A: get(cells, '錯項 A 原因'), B: get(cells, '錯項 B 原因'), C: get(cells, '錯項 C 原因'), D: get(cells, '錯項 D 原因') },
+        sourceFile: get(cells, '來源檔'),
       });
     }
     return records;
   }
-
   function loadSheetData(sheetId, sheetName, gid, timeoutMs = 9000) {
     return new Promise(resolve => {
       if (!sheetId) { resolve(null); return; }
@@ -194,12 +363,11 @@
         try { finish(parseGvizTable(gviz)); } catch { finish(null); }
       };
       const base = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json;responseHandler=${cb}&headers=1&t=${Date.now()}`;
-      script.src = gid ? `${base}&gid=${encodeURIComponent(gid)}` : `${base}&sheet=${encodeURIComponent(sheetName || '題目')}`;
+      script.src = gid ? `${base}&gid=${encodeURIComponent(gid)}` : `${base}&sheet=${encodeURIComponent(sheetName || '遊戲題庫')}`;
       script.onerror = () => finish(null);
       document.head.appendChild(script);
     });
   }
-
   function getSheetConfig() {
     const p = new URLSearchParams(location.search);
     const cfg = window.MC_SHEET_CONFIG || {};
@@ -209,7 +377,6 @@
       gid: p.get('gid') || cfg.gid || '',
     };
   }
-
   function setSheetStatus(html, cls) {
     const el = $('sheet-status');
     if (!el) return;
@@ -217,31 +384,24 @@
     el.innerHTML = html;
     el.className = 'sheet-status ' + (cls || '');
   }
-
-  function escapeHtml(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  function rebuildDataMap() {
+    DATA_MAP = new Map();
+    for (const q of DATA) DATA_MAP.set(keyOf(q), q);
   }
 
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
+  // ---------- screens / setup ----------
   function showScreen(name) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    $('screen-' + name).classList.add('active');
+    const el = $('screen-' + name);
+    if (el) el.classList.add('active');
     $('btn-home').classList.toggle('hidden', name === 'start');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function renderProfile() {
     $('profile-name').textContent = state.profile || '同學';
+    const cls = classOf(state.profile);
+    $('profile-sub').textContent = cls ? `班別：${cls}` : '班別：未設定（老師匯入名單後會自動顯示）';
   }
 
   function renderDashboard() {
@@ -250,7 +410,7 @@
     $('stat-completions').textContent = String(state.completions);
     $('stat-review').textContent = String(s.review);
     $('stat-marked').textContent = String(s.marked);
-    $('stat-total').textContent = DATA.length.toLocaleString();
+    $('bank-summary').innerHTML = `題庫共 <span id="stat-total">${DATA.length.toLocaleString()}</span> 題；答錯而未連續答對兩次嘅題目會優先再出。`;
     const banner = $('review-banner');
     if (s.review > 0) {
       banner.textContent = `你有 ${s.review} 題曾是錯題仍未掌握，系統已安排在往後測驗中優先重現。`;
@@ -258,15 +418,20 @@
     } else {
       banner.classList.add('hidden');
     }
-    $('bank-summary').innerHTML = `題庫共 <span id="stat-total">${DATA.length.toLocaleString()}</span> 題；答錯而未連續答對兩次嘅題目會優先再出。`;
   }
 
   function populateBooks() {
-    const books = [...new Set(DATA.map(q => q.book).filter(Boolean))].sort((a, b) => bookRank(a) - bookRank(b));
+    const books = booksList();
     const sel = $('f-book');
     const old = sel.value;
-    sel.innerHTML = '<option value="ALL">全部冊</option>' + books.map(b => `<option value="${b}">${b}</option>`).join('');
+    sel.innerHTML = '<option value="ALL">全部冊</option>' + books.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
     if ([...sel.options].some(o => o.value === old)) sel.value = old;
+    const mockSel = $('mock-paper');
+    if (mockSel) {
+      const oldMock = mockSel.value;
+      mockSel.innerHTML = '<option value="ALL">全部冊</option>' + books.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      if ([...mockSel.options].some(o => o.value === oldMock)) mockSel.value = oldMock;
+    }
   }
 
   function filteredPool() {
@@ -282,14 +447,12 @@
       return true;
     });
   }
-
   function scopedPool(base) {
     if (state.scope === 'review') return base.filter(isInReview);
     if (state.scope === 'marked') return base.filter(isMarked);
     if (state.scope === 'new') return base.filter(isUntried);
     return base;
   }
-
   function populateChapters() {
     const lang = $('f-lang').value;
     const book = $('f-book').value;
@@ -299,14 +462,14 @@
       const ch = String(q.ch || '');
       if (!ch) continue;
       if (!map.has(ch)) {
-        const title = q.lang === 'EN' ? (q.chEn || q.chZh || '') : (q.chZh || q.chEn || '');
+        const title = (q.lang === 'EN' ? (q.chEn || q.chZh || '') : (q.chZh || q.chEn || ''));
         map.set(ch, { ch, title });
       }
     }
     const chapters = [...map.values()].sort((a, b) => Number(a.ch) - Number(b.ch));
     const sel = $('f-chapter');
     const old = sel.value;
-    sel.innerHTML = '<option value="ALL">全部章節</option>' + chapters.map(c => `<option value="${c.ch}">第 ${c.ch} 章${c.title ? ' · ' + escapeHtml(c.title) : ''}</option>`).join('');
+    sel.innerHTML = '<option value="ALL">全部章節</option>' + chapters.map(c => `<option value="${escapeHtml(c.ch)}">第 ${escapeHtml(c.ch)} 章${c.title ? ' · ' + escapeHtml(c.title) : ''}</option>`).join('');
     if ([...sel.options].some(o => o.value === old)) sel.value = old;
   }
 
@@ -318,6 +481,7 @@
   }
 
   function refreshDataViews() {
+    rebuildDataMap();
     if (!DATA.length) return;
     renderDashboard();
     populateBooks();
@@ -355,6 +519,7 @@
     }
     const count = options.limit || state.count || 10;
     const questions = pickQuestions(pool, count);
+    state.mode = 'quick';
     state.questions = questions;
     state.idx = 0;
     state.score = 0;
@@ -364,15 +529,11 @@
     state.answered = false;
     state.timed = $('f-timer').checked;
     state.completedThisQuiz = false;
+    state.mockSelections = [];
     state.config = {
-      count,
-      scope: state.scope,
-      lang: $('f-lang').value,
-      book: $('f-book').value,
-      chapter: $('f-chapter').value,
-      diff: $('f-diff').value,
-      timed: state.timed,
-      shuffle: $('f-shuffle').checked,
+      mode: 'quick', count, scope: state.scope,
+      lang: $('f-lang').value, book: $('f-book').value, chapter: $('f-chapter').value,
+      diff: $('f-diff').value, timed: state.timed, shuffle: $('f-shuffle').checked,
       limit: options.limit || null,
     };
     state.quizStart = Date.now();
@@ -380,10 +541,36 @@
     renderQuestion();
   }
 
+  function startMockQuiz(paper, lang) {
+    paper = paper || $('mock-paper').value || 'ALL';
+    lang = lang || $('mock-lang').value || 'ZH';
+    const pool = DATA.filter(q => (lang === 'BOTH' || q.lang === lang) && (paper === 'ALL' || q.book === paper));
+    if (pool.length < 36) {
+      alert('此卷別／語言少於 36 題，未能開始模擬卷。請改用「全部冊」或其他語言。');
+      return;
+    }
+    const questions = shuffle(pool).slice(0, 36);
+    state.mode = 'mock';
+    state.questions = questions;
+    state.idx = 0;
+    state.score = 0;
+    state.correct = 0;
+    state.answers = [];
+    state.selected = null;
+    state.answered = false;
+    state.completedThisQuiz = false;
+    state.mockSelections = new Array(questions.length).fill(null);
+    state.config = { mode: 'mock', paper, lang, count: questions.length, fullScore: 36 };
+    state.quizStart = Date.now();
+    showScreen('quiz');
+    renderQuestion();
+    startMockTimer();
+  }
+
+  // ---------- timers ----------
   function clearTimer() {
     if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
   }
-
   function startTimer(seconds) {
     clearTimer();
     state.timerLimit = seconds;
@@ -405,7 +592,6 @@
       }
     }, 100);
   }
-
   function updateTimerUI(remain) {
     const limit = state.timerLimit || 60;
     const pct = Math.max(0, Math.min(100, (remain / limit) * 100));
@@ -414,11 +600,33 @@
     bar.className = 'timer-fill' + (remain <= 5 ? ' danger' : remain <= 10 ? ' warn' : '');
     $('timer-text').textContent = `⏱ ${Math.ceil(remain)}s`;
   }
+  function startMockTimer() {
+    clearTimer();
+    state.timerLimit = 36 * 60;
+    state.timerDeadline = Date.now() + state.timerLimit * 1000;
+    updateMockTimerUI(state.timerLimit);
+    state.timerId = setInterval(() => {
+      if (state.completedThisQuiz) return;
+      const remain = Math.max(0, (state.timerDeadline - Date.now()) / 1000);
+      updateMockTimerUI(remain);
+      if (remain <= 0) {
+        clearTimer();
+        finishMock('timeout');
+      }
+    }, 250);
+  }
+  function updateMockTimerUI(remain) {
+    const pct = Math.max(0, Math.min(100, (remain / (36 * 60)) * 100));
+    const bar = $('timer-fill');
+    bar.style.width = pct + '%';
+    bar.className = 'timer-fill' + (remain <= 60 ? ' danger' : remain <= 300 ? ' warn' : '');
+    $('timer-text').textContent = `⏱ ${formatClock(remain)}`;
+  }
 
+  // ---------- question rendering ----------
   function cleanStem(stem) {
     return String(stem || '').replace(/\[圖片\]/g, '').replace(/\n{3,}/g, '\n\n').trim();
   }
-
   function renderBookmarkButton(q) {
     const btn = $('btn-bookmark');
     const marked = isMarked(q);
@@ -429,14 +637,20 @@
 
   function renderQuestion() {
     const q = state.questions[state.idx];
-    if (!q) { showResult(); return; }
-    state.selected = null;
+    if (!q) { if (state.mode === 'mock') finishMock('complete'); else showResult(); return; }
+    const isMock = state.mode === 'mock';
+    state.selected = isMock ? (state.mockSelections[state.idx] || null) : null;
     state.answered = false;
-    clearTimer();
+    if (!isMock) clearTimer();
 
     $('q-progress-text').textContent = `第 ${state.idx + 1} / ${state.questions.length} 題`;
     $('lang-badge').textContent = q.lang === 'EN' ? 'English' : '中文';
-    $('score-now').textContent = state.score.toLocaleString();
+    $('mode-badge').textContent = isMock ? '模擬卷' : '練習';
+    $('mode-badge').className = 'badge' + (isMock ? ' mode-mock' : '');
+    $('score-label').textContent = isMock ? '已答' : '得分';
+    $('score-now').textContent = isMock
+      ? String(state.mockSelections.filter(Boolean).length)
+      : state.score.toLocaleString();
     $('progress-fill').style.width = `${(state.idx / state.questions.length) * 100}%`;
 
     const chips = [];
@@ -486,15 +700,17 @@
       btn.type = 'button';
       btn.className = 'option-btn';
       btn.dataset.letter = letter;
+      if (isMock && state.selected === letter) btn.classList.add('selected');
       btn.innerHTML = `<span class="option-letter">${letter}</span><span class="option-text">${escapeHtml(display)}</span>`;
-      btn.addEventListener('click', () => submitAnswer(letter, false));
+      if (isMock) btn.addEventListener('click', () => selectMockOption(letter));
+      else btn.addEventListener('click', () => submitAnswer(letter, false));
       optBox.appendChild(btn);
     });
 
     const hintBtn = $('btn-hint');
     const hintText = $('hint-text');
     const hint = String(q.hint || '').trim();
-    hintBtn.classList.toggle('hidden', !hint);
+    hintBtn.classList.toggle('hidden', isMock || !hint);
     hintBtn.disabled = !hint;
     hintText.textContent = hint;
     hintText.classList.add('hidden');
@@ -502,10 +718,29 @@
     const fb = $('feedback');
     fb.className = 'feedback hidden';
     fb.innerHTML = '';
-    $('btn-next').classList.add('hidden');
-    $('btn-next').textContent = state.idx === state.questions.length - 1 ? '查看結果 →' : '下一題 →';
+    const nextBtn = $('btn-next');
+    if (isMock) {
+      nextBtn.classList.toggle('hidden', !state.selected);
+      nextBtn.textContent = state.idx === state.questions.length - 1 ? '提交模擬卷 →' : '下一題 →';
+    } else {
+      nextBtn.classList.add('hidden');
+      nextBtn.textContent = state.idx === state.questions.length - 1 ? '查看結果 →' : '下一題 →';
+    }
 
-    startTimer(60);
+    if (!isMock) startTimer(60);
+  }
+
+  function selectMockOption(letter) {
+    if (state.mode !== 'mock') return;
+    state.selected = letter;
+    state.mockSelections[state.idx] = letter;
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.letter === letter);
+    });
+    const nextBtn = $('btn-next');
+    nextBtn.classList.remove('hidden');
+    nextBtn.textContent = state.idx === state.questions.length - 1 ? '提交模擬卷 →' : '下一題 →';
+    $('score-now').textContent = String(state.mockSelections.filter(Boolean).length);
   }
 
   function submitAnswer(letter, timedOut) {
@@ -521,8 +756,7 @@
     }
     $('score-now').textContent = state.score.toLocaleString();
 
-    const optButtons = [...document.querySelectorAll('.option-btn')];
-    optButtons.forEach(btn => {
+    document.querySelectorAll('.option-btn').forEach(btn => {
       btn.disabled = true;
       const l = btn.dataset.letter;
       if (l === q.answer) btn.classList.add('correct');
@@ -530,7 +764,6 @@
       if (letter === l) btn.classList.add('selected');
     });
 
-    // progress / spaced repetition
     const rec = ensureRec(q);
     rec.attempts += 1;
     rec.lastSeen = Date.now();
@@ -538,12 +771,15 @@
       rec.correct += 1;
       rec.streak = (rec.streak || 0) + 1;
       if (rec.streak >= 2) rec.inReview = false;
+      if (letter) rec.choices[letter] += 1;
     } else {
       rec.wrong += 1;
       rec.streak = 0;
       rec.inReview = true;
+      if (timedOut || !letter) rec.choices.timeout += 1;
+      else rec.choices[letter] += 1;
     }
-    saveProgress();
+    saveActiveProfile();
 
     const fb = $('feedback');
     fb.className = 'feedback ' + (isCorrect ? 'good' : 'bad');
@@ -568,8 +804,14 @@
   }
 
   function skipQuestion() {
-    if (state.answered) return;
     const q = state.questions[state.idx];
+    if (state.mode === 'mock') {
+      if (state.completedThisQuiz) return;
+      state.mockSelections[state.idx] = null;
+      nextQuestion();
+      return;
+    }
+    if (state.answered) return;
     clearTimer();
     state.answered = true;
     state.answers.push({
@@ -582,11 +824,95 @@
 
   function nextQuestion() {
     if (state.idx >= state.questions.length - 1) {
-      showResult();
+      if (state.mode === 'mock') finishMock('complete');
+      else showResult();
       return;
     }
     state.idx += 1;
     renderQuestion();
+  }
+
+  // ---------- mock finish / results ----------
+  function buildMockReviewEntries(reason) {
+    const entries = [];
+    for (let i = 0; i < state.questions.length; i++) {
+      const q = state.questions[i];
+      const letter = state.mockSelections[i] || null;
+      const isCorrect = !!letter && letter === q.answer;
+      const ansText = String(q.answerText || (q.options && q.options[q.answer]) || '').replace('[圖片選項]', '圖片選項');
+      entries.push({
+        id: q.id, lang: q.lang, question: cleanStem(q.question), options: q.options,
+        answer: q.answer, answerText: ansText, explanation: String(q.explanation || '').trim(),
+        your: letter ? `${letter} — ${String((q.options && q.options[letter]) || '').replace('[圖片選項]', '圖片選項')}` : (reason === 'timeout' ? '⏱ 逾時未作答' : '未作答'),
+        correct: isCorrect, timedOut: false, skipped: !letter, q,
+      });
+    }
+    return entries;
+  }
+
+  function recordMockDetail(q, correct, letter) {
+    const p = state.profiles[state.profile];
+    if (!p) return;
+    if (!p.mockDetail || typeof p.mockDetail !== 'object') p.mockDetail = {};
+    const key = keyOf(q);
+    const rec = p.mockDetail[key] || { attempts: 0, correct: 0, choices: { A: 0, B: 0, C: 0, D: 0, timeout: 0, skipped: 0 } };
+    rec.attempts += 1;
+    if (correct) rec.correct += 1;
+    if (!rec.choices) rec.choices = { A: 0, B: 0, C: 0, D: 0, timeout: 0, skipped: 0 };
+    if (letter) rec.choices[letter] += 1; else rec.choices.skipped += 1;
+    p.mockDetail[key] = rec;
+  }
+
+  function persistMockReport(reason) {
+    const totalQ = 36;
+    const seconds = Math.max(0, Math.round((Date.now() - state.quizStart) / 1000));
+    let correct = 0;
+    for (let i = 0; i < state.questions.length; i++) {
+      const q = state.questions[i];
+      const letter = state.mockSelections[i] || null;
+      const ok = !!letter && letter === q.answer;
+      if (ok) correct += 1;
+      if (state.questions.length <= 60) {
+        // record distribution for teacher dashboard (all attempts)
+        recordMockDetail(q, ok, letter);
+      }
+    }
+    state.correct = correct;
+    state.score = correct;
+    state.completedThisQuiz = true;
+    const paper = state.config?.paper || 'ALL';
+    const label = paper === 'ALL' ? '全部冊' : paper;
+    if (!state.mockReports[label]) state.mockReports[label] = { attempts: 0, best: 0, last: 0, totalCorrect: 0, totalTimeSec: 0, lastDate: 0 };
+    const rep = state.mockReports[label];
+    rep.attempts += 1;
+    rep.last = correct;
+    rep.best = Math.max(Number(rep.best) || 0, correct);
+    rep.totalCorrect += correct;
+    rep.totalTimeSec += seconds;
+    rep.lastDate = Date.now();
+    state.completions += 1;
+    state.totalTimeSec += seconds;
+    state.history.push({
+      ts: Date.now(), mode: 'mock', label, lang: state.config?.lang || 'ZH',
+      scope: 'mock', count: totalQ, correct, score: correct, timeSec: seconds, fullScore: totalQ, reason,
+    });
+    state.answers = buildMockReviewEntries(reason);
+    saveActiveProfile();
+    showResult();
+  }
+
+  function finishMock(reason) {
+    if (state.completedThisQuiz) return;
+    clearTimer();
+    persistMockReport(reason);
+  }
+
+  function startMockFromDataButton() {
+    const paper = $('mock-paper').value || 'ALL';
+    const lang = $('mock-lang').value || 'ZH';
+    showScreen('start');
+    state.mode = 'quick';
+    startMockQuiz(paper, lang);
   }
 
   function showResult() {
@@ -595,28 +921,50 @@
     const correct = state.correct;
     const acc = total ? Math.round((correct / total) * 100) : 0;
     const seconds = Math.max(0, Math.round((Date.now() - state.quizStart) / 1000));
-    const best = loadNum(STORAGE.best, 0);
-    const isBest = state.score > best;
-    if (isBest) saveNum(STORAGE.best, state.score);
-    if (!state.completedThisQuiz) {
-      state.completedThisQuiz = true;
-      state.completions += 1;
-      saveNum(STORAGE.completions, state.completions);
+    const isMock = state.mode === 'mock';
+    let isNewBestQuick = false;
+
+    if (!isMock) {
+      if (!state.completedThisQuiz) {
+        state.completedThisQuiz = true;
+        state.completions += 1;
+        state.totalTimeSec += seconds;
+        isNewBestQuick = state.score > state.best;
+        if (isNewBestQuick) state.best = state.score;
+        state.history.push({
+          ts: Date.now(), mode: 'quick', label: `${state.config?.lang || 'ZH'} / ${state.config?.scope || 'all'}`,
+          lang: state.config?.lang || 'ZH', scope: state.config?.scope || 'all',
+          count: total, correct, score: state.score, timeSec: seconds, fullScore: null,
+        });
+        saveActiveProfile();
+      }
     }
-    $('result-score').textContent = state.score.toLocaleString();
+
+    if (isMock) {
+      $('result-pill').textContent = '模擬卷完成';
+      $('result-score').textContent = `${correct}/${total}`;
+      $('result-title').textContent = acc >= 80 ? '好叻！' : acc >= 60 ? '唔錯！' : '繼續努力！';
+      const answered = state.mockSelections.filter(Boolean).length;
+      $('result-sub').textContent = `答對 ${correct} 題，共 ${total} 題${answered < total ? `（未作答 ${total - answered} 題）` : ''}。`;
+      const label = state.config?.paper === 'ALL' ? '全部冊' : (state.config?.paper || '');
+      const rep = state.mockReports[label];
+      $('result-best').textContent = rep ? `模擬卷最佳（${label}）：${rep.best}/${total} 分` : '';
+    } else {
+      $('result-pill').textContent = isNewBestQuick && state.score > 0 ? '🎉 新紀錄' : '挑戰完成';
+      $('result-score').textContent = state.score.toLocaleString();
+      $('result-title').textContent = acc >= 80 ? '好叻！' : acc >= 60 ? '唔錯！' : '繼續努力！';
+      $('result-sub').textContent = `答對 ${correct} 題，共 ${total} 題。`;
+      $('result-best').textContent = `本機最佳：${state.best.toLocaleString()} 分`;
+    }
     $('result-correct').textContent = `${correct}/${total}`;
     $('result-acc').textContent = acc + '%';
-    $('result-time').textContent = `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
-    $('result-pill').textContent = isBest && state.score > 0 ? '🎉 新紀錄' : '挑戰完成';
-    $('result-title').textContent = acc >= 80 ? '好叻！' : acc >= 60 ? '唔錯！' : '繼續努力！';
-    $('result-sub').textContent = `答對 ${correct} 題，共 ${total} 題。`;
-    $('result-best').textContent = `本機最佳：${Math.max(best, state.score).toLocaleString()} 分`;
+    $('result-time').textContent = formatDuration(seconds);
 
-    const review = state.answers.filter(a => !a.correct).slice(0, 80);
+    const review = state.answers.filter(a => !a.correct).slice(0, 120);
     $('review-list').innerHTML = review.length ? review.map(a => {
       const ansTxt = String(a.answerText || (a.options && a.options[a.answer]) || '').replace('[圖片選項]', '圖片選項');
       return `<div class="review-card">
-        <h4>${a.skipped ? '略過' : a.timedOut ? '超時' : '答錯'} · ${escapeHtml(a.id)}</h4>
+        <h4>${a.skipped ? '未作答' : a.timedOut ? '超時' : '答錯'} · ${escapeHtml(a.id)}</h4>
         <p>${escapeHtml(a.question)}</p>
         <p class="ans">正解：${escapeHtml(a.answer)} — ${escapeHtml(ansTxt)}</p>
         <p class="your">你：${escapeHtml(a.your)}</p>
@@ -626,9 +974,19 @@
     showScreen('result');
   }
 
+  function abandonMockIfNeeded() {
+    if (state.mode === 'mock' && !state.completedThisQuiz && state.questions.length) {
+      clearTimer();
+      persistMockReport('abandoned');
+      state.mode = 'quick';
+    }
+  }
+
   function goHome() {
+    if ($('screen-quiz').classList.contains('active')) abandonMockIfNeeded();
     clearTimer();
     showScreen('start');
+    renderProfile();
     renderDashboard();
     updateAvailable();
   }
@@ -638,14 +996,247 @@
     if (!q) return;
     const rec = ensureRec(q);
     rec.marked = !rec.marked;
-    saveProgress();
+    saveActiveProfile();
     renderBookmarkButton(q);
   }
 
+  // ---------- My Data ----------
+  function breakdown(progress) {
+    const chMap = new Map();
+    const skillMap = new Map();
+    for (const [key, rec] of Object.entries(progress || {})) {
+      const attempts = Number(rec && rec.attempts) || 0;
+      if (!attempts) continue;
+      const q = DATA_MAP.get(key);
+      if (!q) continue;
+      const correct = Number(rec.correct) || 0;
+      const ch = chapterLabel(q);
+      const sk = skillLabel(q);
+      for (const [map, label] of [[chMap, ch], [skillMap, sk]]) {
+        const cur = map.get(label) || { label, attempts: 0, correct: 0 };
+        cur.attempts += attempts;
+        cur.correct += correct;
+        map.set(label, cur);
+      }
+    }
+    const finish = map => [...map.values()].map(x => ({ ...x, accuracy: Math.round((x.correct / x.attempts) * 100) }));
+    return { chapters: finish(chMap), skills: finish(skillMap) };
+  }
+  function renderBars(rows, sortFn) {
+    if (!rows.length) return '<div class="empty-state">未有作答數據。</div>';
+    const sorted = [...rows].sort(sortFn);
+    return sorted.map(r => {
+      const pct = Math.max(0, Math.min(100, r.accuracy));
+      return `<div class="chart-row${pct < 60 ? ' low' : ''}">
+        <div class="chart-label" title="${escapeHtml(r.label)}">${escapeHtml(r.label)} (${r.correct}/${r.attempts})</div>
+        <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${pct}%"></div></div>
+        <div class="chart-val">${pct}%</div>
+      </div>`;
+    }).join('');
+  }
+  function renderDataScreen() {
+    const s = totalStats();
+    $('data-acc').textContent = s.accuracy + '%';
+    $('data-attempts').textContent = String(s.attempts);
+    $('data-time').textContent = formatDuration(state.totalTimeSec);
+    $('data-completions').textContent = String(state.completions);
+    const cls = classOf(state.profile);
+    $('data-student-line').textContent = `學生：${state.profile}　班別：${cls || '未設定'}`;
+
+    // mock reports table
+    const groups = ['ALL', ...booksList()];
+    const rows = groups.map(g => {
+      const label = g === 'ALL' ? '全部冊' : g;
+      const rep = state.mockReports[label];
+      if (!rep || !rep.attempts) {
+        return `<tr><td>${escapeHtml(label)}</td><td class="num">0 次</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>—</td></tr>`;
+      }
+      const avgRate = Math.round((rep.totalCorrect / (rep.attempts * 36)) * 100);
+      return `<tr><td>${escapeHtml(label)}</td><td class="num">${rep.attempts} 次</td><td class="num">${rep.best}/36</td><td class="num">${rep.last}/36</td><td class="num">${avgRate}%</td><td class="num">${formatDuration(Math.round(rep.totalTimeSec / rep.attempts))}</td><td>${formatDateTime(rep.lastDate)}</td></tr>`;
+    }).join('');
+    $('mock-report').innerHTML = `<div class="table-scroll"><table class="data-table">
+      <thead><tr><th>卷別</th><th class="num">次數</th><th class="num">最高分</th><th class="num">最近一次</th><th class="num">平均得分率</th><th class="num">平均用時</th><th>最近日期</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+
+    // strengths / weaknesses
+    const bd = breakdown(state.progress);
+    function topList(rows, good) {
+      const filtered = rows.filter(r => r.attempts > 0);
+      const sorted = [...filtered].sort((a, b) => good ? (b.accuracy - a.accuracy || b.attempts - a.attempts) : (a.accuracy - b.accuracy || b.attempts - a.attempts));
+      return sorted.slice(0, 5);
+    }
+    function swBox(title, rows) {
+      const strong = topList(rows, true);
+      const weak = topList(rows, false);
+      const list = arr => arr.length ? arr.map(r => `<div class="sw-item ${arr === strong ? 'good' : 'bad'}"><span>${escapeHtml(r.label)}</span><span>${r.accuracy}% (${r.correct}/${r.attempts})</span></div>`).join('') : '<div class="empty-state">未有數據</div>';
+      return `<div class="sw-box"><h4>${title}</h4><div class="sw-grid"><div><div class="small-note" style="margin-bottom:6px">強項</div><div class="sw-list">${list(strong)}</div></div><div><div class="small-note" style="margin-bottom:6px">弱項</div><div class="sw-list">${list(weak)}</div></div></div></div>`;
+    }
+    $('strength-weakness').innerHTML = swBox('課次', bd.chapters) + '<div style="height:14px"></div>' + swBox('技巧', bd.skills);
+
+    // charts
+    $('charts').innerHTML = `
+      <div class="chart-group"><h4>課次正確率</h4>${renderBars(bd.chapters, (a, b) => {
+        const na = parseInt(a.label.replace(/[^0-9]/g, ''), 10) || 0;
+        const nb = parseInt(b.label.replace(/[^0-9]/g, ''), 10) || 0;
+        return na - nb;
+      })}</div>
+      <div class="chart-group"><h4>技巧正確率</h4>${renderBars(bd.skills, (a, b) => b.attempts - a.attempts)}</div>`;
+
+    // history
+    const hist = [...state.history].reverse().slice(0, 60);
+    if (!hist.length) {
+      $('history-list').innerHTML = '<div class="empty-state">未有測驗紀錄。</div>';
+    } else {
+      $('history-list').innerHTML = hist.map(h => {
+        const modeLabel = h.mode === 'mock' ? `模擬卷（${h.label}）` : '練習';
+        const scoreTxt = h.mode === 'mock' ? `${h.correct}/${h.fullScore || 36}` : `${h.correct}/${h.count} · ${h.score} 分`;
+        const extra = h.reason === 'abandoned' ? '（中途退出）' : h.reason === 'timeout' ? '（逾時）' : '';
+        return `<div class="history-item">
+          <div><div class="history-main">${escapeHtml(modeLabel)} · ${escapeHtml(scoreTxt)}${extra}</div>
+          <div class="history-meta">${formatDateTime(h.ts)} · 用時 ${formatDuration(h.timeSec)}</div></div>
+          <div class="history-meta">${escapeHtml(h.lang || '')}</div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  // ---------- Teacher dashboard ----------
+  function parseRosterText(text) {
+    const out = [];
+    for (const rawLine of String(text || '').split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const parts = line.split(/[,，\t]+/).map(x => x.trim()).filter(Boolean);
+      if (!parts.length) continue;
+      let cls = '', name = parts[0];
+      if (parts.length >= 2) {
+        const a = parts[0], b = parts[1];
+        const looksClass = v => /^(?:[1-6][A-Ea-e]|[SPsp][1-6]|\d{1,2}[A-Ea-e]?)$/.test(v);
+        if (looksClass(a) && !looksClass(b)) { cls = a; name = b; }
+        else if (looksClass(b) && !looksClass(a)) { name = a; cls = b; }
+        else { name = a; cls = b; }
+      }
+      name = name.replace(/^[0-9]+\s+/, '').trim();
+      if (name) out.push({ name, class: cls });
+    }
+    return out;
+  }
+  function ensureStudentProfile(name, cls) {
+    const clean = String(name || '').trim();
+    if (!clean) return;
+    if (!state.profiles[clean]) state.profiles[clean] = makeProfile(clean);
+    ensureProfileShape(state.profiles[clean]);
+    if (cls) state.profiles[clean].class = cls;
+    const existing = state.roster.find(r => r.name === clean);
+    if (existing) {
+      if (cls) existing.class = cls;
+    } else {
+      state.roster.push({ name: clean, class: cls || '' });
+    }
+  }
+  function profileSummary(name) {
+    const p = ensureProfileShape(state.profiles[name] || makeProfile(name));
+    const quick = totalStats(p.progress);
+    let mockAttempts = 0, mockCorrect = 0;
+    for (const rec of Object.values(p.mockDetail || {})) {
+      if (!rec) continue;
+      mockAttempts += Number(rec.attempts) || 0;
+      mockCorrect += Number(rec.correct) || 0;
+    }
+    const attempts = quick.attempts + mockAttempts;
+    const correct = quick.correct + mockCorrect;
+    const lastTs = p.history.reduce((m, h) => Math.max(m, Number(h.ts) || 0), 0);
+    return {
+      name, class: classOf(name),
+      completions: p.completions,
+      attempts, correct,
+      accuracy: attempts ? Math.round((correct / attempts) * 100) : 0,
+      totalTimeSec: p.totalTimeSec,
+      best: p.best,
+      lastTs,
+    };
+  }
+  function renderTeacherScreen() {
+    // roster chips
+    $('roster-list').innerHTML = state.roster.length
+      ? state.roster.map(r => `<span class="roster-chip"><strong>${escapeHtml(r.class || '—')} ${escapeHtml(r.name)}</strong><button type="button" class="mini-btn" data-switch="${escapeHtml(r.name)}">切換</button><button type="button" class="mini-btn danger" data-del="${escapeHtml(r.name)}">刪除</button></span>`).join('')
+      : '<span class="empty-state">未匯入名單。</span>';
+
+    // student table: roster order first, then other profiles
+    const names = [];
+    const seen = new Set();
+    for (const r of state.roster) { if (!seen.has(r.name)) { names.push(r.name); seen.add(r.name); } }
+    for (const n of Object.keys(state.profiles)) { if (!seen.has(n)) { names.push(n); seen.add(n); } }
+    const rows = names.map(name => {
+      const s = profileSummary(name);
+      return `<tr class="${name === state.profile ? 'active-row' : ''}">
+        <td>${escapeHtml(name)}${name === state.profile ? ' <span class="badge">目前</span>' : ''}</td>
+        <td>${escapeHtml(s.class || '—')}</td>
+        <td class="num">${s.completions}</td>
+        <td class="num">${s.attempts}</td>
+        <td class="num">${s.accuracy}%</td>
+        <td class="num">${formatDuration(s.totalTimeSec)}</td>
+        <td class="num">${s.best || 0}</td>
+        <td>${formatDateTime(s.lastTs)}</td>
+        <td><button type="button" class="mini-btn" data-switch="${escapeHtml(name)}">切換</button></td>
+      </tr>`;
+    }).join('');
+    $('teacher-table').innerHTML = `<div class="table-scroll"><table class="data-table">
+      <thead><tr><th>學生</th><th>班別</th><th class="num">測驗次數</th><th class="num">答題數</th><th class="num">正確率</th><th class="num">累計用時</th><th class="num">最佳分數</th><th>最近活躍</th><th>操作</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="9">未有學生資料</td></tr>'}</tbody></table></div>`;
+
+    // per-question distribution across all profiles (quick + mock)
+    const agg = new Map();
+    function addRec(key, rec) {
+      if (!rec) return;
+      const attempts = Number(rec.attempts) || 0;
+      if (!attempts) return;
+      let a = agg.get(key);
+      if (!a) { a = { attempts: 0, correct: 0, choices: { A: 0, B: 0, C: 0, D: 0, timeout: 0, skipped: 0 } }; agg.set(key, a); }
+      a.attempts += attempts;
+      a.correct += Number(rec.correct) || 0;
+      const c = rec.choices || {};
+      for (const k of ['A', 'B', 'C', 'D', 'timeout', 'skipped']) a.choices[k] += Number(c[k]) || 0;
+    }
+    for (const p of Object.values(state.profiles)) {
+      if (!p) continue;
+      for (const [k, rec] of Object.entries(p.progress || {})) addRec(k, rec);
+      for (const [k, rec] of Object.entries(p.mockDetail || {})) addRec(k, rec);
+    }
+    const items = [...agg.entries()]
+      .map(([key, a]) => ({ key, ...a, q: DATA_MAP.get(key) }))
+      .filter(x => x.q)
+      .sort((a, b) => b.attempts - a.attempts || (a.correct / a.attempts) - (b.correct / b.attempts))
+      .slice(0, 120);
+    $('teacher-questions').innerHTML = items.length ? items.map(x => {
+      const pct = Math.round((x.correct / x.attempts) * 100);
+      return `<div class="dist-card">
+        <h4>${escapeHtml(x.q.lang)} · ${escapeHtml(x.q.id)} · ${escapeHtml(chapterLabel(x.q))} · ${escapeHtml(skillLabel(x.q))}</h4>
+        <p>${escapeHtml(cleanStem(x.q.question).slice(0, 160))}${cleanStem(x.q.question).length > 160 ? '…' : ''}</p>
+        <div class="dist-bars">
+          <span>作答 <b>${x.attempts}</b></span>
+          <span class="dist-correct">正確 <b>${pct}%</b>（${x.correct}/${x.attempts}）</span>
+          <span>A: <b>${x.choices.A}</b></span>
+          <span>B: <b>${x.choices.B}</b></span>
+          <span>C: <b>${x.choices.C}</b></span>
+          <span>D: <b>${x.choices.D}</b></span>
+          <span>超時: <b>${x.choices.timeout}</b></span>
+        </div>
+      </div>`;
+    }).join('') : '<div class="empty-state">未有作答紀錄。</div>';
+  }
+
+  // ---------- keyboard / events ----------
   function handleKey(e) {
     if (!$('screen-quiz').classList.contains('active')) return;
     if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     const k = e.key.toLowerCase();
+    if (state.mode === 'mock') {
+      const map = { a: 'A', b: 'B', c: 'C', d: 'D', '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+      if (map[k]) { e.preventDefault(); selectMockOption(map[k]); }
+      if (k === 'enter' || k === ' ') { e.preventDefault(); if (!$('btn-next').classList.contains('hidden')) $('btn-next').click(); }
+      return;
+    }
     if (!state.answered) {
       const map = { a: 'A', b: 'B', c: 'C', d: 'D', '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
       if (map[k]) { e.preventDefault(); submitAnswer(map[k], false); }
@@ -661,6 +1252,7 @@
     $('f-book').addEventListener('change', () => { populateChapters(); updateAvailable(); });
     $('f-chapter').addEventListener('change', updateAvailable);
     $('f-diff').addEventListener('change', updateAvailable);
+    $('f-timer').addEventListener('change', updateAvailable);
 
     $('count-pills').querySelectorAll('.choice-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -685,13 +1277,45 @@
       startQuiz(pool);
     });
 
+    $('btn-start-mock').addEventListener('click', () => startMockQuiz());
+    $('btn-data-mock').addEventListener('click', startMockFromDataButton);
+
     $('btn-edit-name').addEventListener('click', () => {
-      const name = window.prompt('輸入你的稱呼（例如：陳同學）', state.profile || '同學');
-      if (name !== null) {
-        state.profile = String(name).trim().slice(0, 20) || '同學';
-        saveProfile();
-        renderProfile();
+      const oldName = state.profile;
+      const inputName = window.prompt('輸入你的稱呼／學生姓名', oldName);
+      if (inputName === null) return;
+      const newName = String(inputName).trim().slice(0, 30) || '同學';
+      if (newName !== oldName) {
+        const existing = !!state.profiles[newName] || state.roster.some(r => r.name === newName);
+        if (existing) {
+          switchProfile(newName);
+        } else {
+          // rename current profile (preserve data)
+          saveActiveProfile();
+          const p = state.profiles[oldName];
+          delete state.profiles[oldName];
+          p.class = '';
+          ensureProfileShape(p);
+          state.profiles[newName] = p;
+          state.profile = newName;
+          state.roster = state.roster.map(r => r.name === oldName ? { ...r, name: newName } : r);
+          loadActiveProfileToState();
+          saveActiveProfile();
+        }
       }
+      const curClass = classOf(state.profile);
+      const inputClass = window.prompt('班別（例如：2A，可留空）', curClass);
+      if (inputClass !== null) {
+        const cls = String(inputClass).trim();
+        const p = ensureProfileShape(state.profiles[state.profile]);
+        p.class = cls;
+        const r = state.roster.find(x => x.name === state.profile);
+        if (r) r.class = cls;
+        saveActiveProfile();
+      }
+      renderProfile();
+      renderDashboard();
+      updateAvailable();
     });
 
     $('btn-hint').addEventListener('click', () => {
@@ -706,13 +1330,70 @@
     $('btn-back-home').addEventListener('click', goHome);
     $('btn-again').addEventListener('click', () => {
       if (!state.config) { goHome(); return; }
-      const pool = scopedPool(filteredPool());
-      if (!pool.length) { goHome(); return; }
-      startQuiz(pool, { limit: state.config.count });
+      if (state.config.mode === 'mock') {
+        startMockQuiz(state.config.paper, state.config.lang);
+      } else {
+        const pool = scopedPool(filteredPool());
+        if (!pool.length) { goHome(); return; }
+        startQuiz(pool, { limit: state.config.count });
+      }
+    });
+
+    $('btn-open-data').addEventListener('click', () => {
+      renderDataScreen();
+      showScreen('data');
+    });
+    $('btn-data-back').addEventListener('click', goHome);
+    $('btn-open-teacher').addEventListener('click', () => {
+      renderTeacherScreen();
+      showScreen('teacher');
+    });
+    $('btn-teacher-back').addEventListener('click', goHome);
+
+    // roster buttons (delegation)
+    $('roster-list').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.switch) {
+        const name = btn.dataset.switch;
+        switchProfile(name);
+        goHome();
+      } else if (btn.dataset.del) {
+        const name = btn.dataset.del;
+        state.roster = state.roster.filter(r => r.name !== name);
+        savePersistentMeta();
+        renderTeacherScreen();
+      }
+    });
+    $('teacher-table').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-switch]');
+      if (!btn) return;
+      switchProfile(btn.dataset.switch);
+      goHome();
+    });
+    $('btn-import-roster').addEventListener('click', () => {
+      const entries = parseRosterText($('roster-input').value);
+      if (!entries.length) { alert('請先輸入學生名單（每行一位）。'); return; }
+      for (const e of entries) ensureStudentProfile(e.name, e.class);
+      savePersistentMeta();
+      $('roster-input').value = '';
+      renderTeacherScreen();
+    });
+    $('btn-clear-roster').addEventListener('click', () => {
+      if (!state.roster.length) return;
+      if (!confirm('確定清除學生名單？（學生成績資料會保留）')) return;
+      state.roster = [];
+      savePersistentMeta();
+      renderTeacherScreen();
+    });
+    $('btn-recalc').addEventListener('click', () => {
+      saveActiveProfile();
+      renderTeacherScreen();
     });
     document.addEventListener('keydown', handleKey);
   }
 
+  // ---------- live sheet / init ----------
   async function initLiveSheet() {
     const cfg = getSheetConfig();
     if (!cfg.sheetId) {
@@ -735,9 +1416,8 @@
       document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">題庫載入失敗。</p>';
       return;
     }
-    state.progress = loadProgress();
-    state.profile = loadProfile();
-    state.completions = loadNum(STORAGE.completions, 0);
+    rebuildDataMap();
+    loadPersistentData();
     state.count = 10;
     state.scope = 'all';
     renderProfile();
@@ -754,8 +1434,9 @@
     window.MC_APP_DEBUG = {
       parseGvizTable, loadSheetData,
       getData: () => DATA,
-      getProgress: () => state.progress,
       getState: () => state,
+      switchProfile,
+      profileSummary,
     };
   }
 
