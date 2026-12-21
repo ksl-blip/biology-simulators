@@ -1,0 +1,84 @@
+# Aristo MC Challenge
+
+DSE 生物科選擇題挑戰網頁，題庫來自 Aristo Biology MC Question Bank（中英合共 **5,166** 題；中文 2,583／英文 2,583）。
+
+## 功能
+
+- 以老師現有 Apps Script「DSE BIO MC Challenge」為藍本再加強
+- 個人稱呼；主頁儀表板：累計正確率、完成次數、待溫錯題、我的標記
+- 過去答錯嘅題目會優先重現；連續答對兩次先會移出「待溫錯題」
+- 出題範圍：全部題目／待溫錯題／我的標記／未做過
+- 每次題數：5／10／20／30 題（預設 10 題）
+- 每題限時 60 秒，亦可關閉計時做練習模式
+- 答題時可 ⭐ 標記題目、睇提示、即時對答案、顯示正解／解題
+- 進階篩選：題目語言（中／英／混合）、冊、章節、難度
+- 本機最佳分數、錯題回顧、鍵盤快捷鍵（A–D／1–4／H／Enter）
+- 手機／平板／電腦響應式版面
+
+## 檔案
+
+- `index.html`：版面
+- `styles.css`：樣式
+- `app.js`：出題／計時／計分／錯題邏輯
+- `data.js`：題庫資料（`window.MC_QUESTIONS`，5,166 題）
+- `sheet-config.js`：Google Sheet 即時題庫設定
+- `images/`：已抽取嘅題目圖片
+- `favicon.svg`：網站圖示
+
+## 本機使用
+
+直接雙擊 `index.html` 即可（因為題庫用 `data.js` 載入，唔受 `file://` CORS 限制）。
+
+或起本機 server：
+
+```powershell
+python -m http.server 8765
+# 開 http://127.0.0.1:8765/mc-challenge/
+```
+
+## GitHub Pages
+
+呢個資料夾會放喺 `ksl-blip/biology-simulators` 的 `mc-challenge/`：
+
+`https://ksl-blip.github.io/biology-simulators/mc-challenge/`
+
+## 快速更新題目內容（Google Sheet 即時同步）
+
+唔想每次改完題目都要改 HTML／重新上載，可以用 Google Sheet 做即時題庫：
+
+1. 將 `Aristo_MC_game_qbank.xlsx` 的「遊戲題庫」分頁上載到 Google Drive，用 Google Sheets 打開。
+2. 分享設定：**知道連結的任何人可檢視**。
+3. 複製 Google Sheet 網址入面嘅 ID，填去 `sheet-config.js`：
+   ```js
+   window.MC_SHEET_CONFIG = {
+     sheetId: '你的GoogleSheetID',
+     sheetName: '遊戲題庫',
+     gid: '',
+   };
+   ```
+4. 之後直接喺 Google Sheet 加題／改字／改答案／改解題，網站 Refresh 就會讀最新內容，**唔需要再改網頁或重新上載**。
+5. 如果 Google Sheet 暫時連唔到，網站會自動用返 `data.js` 內建題庫，唔會白畫面。
+
+### 快速加新題目
+
+只需在 Google Sheet 加一行，欄名跟「遊戲題庫」分頁（題目ID、語言、冊、章號、題幹、A、B、C、D、正解…）。另外支援圖片 URL 欄，方便新題目唔使改 GitHub：
+
+- `題幹圖片URL`、`選項A圖片URL`、`選項B圖片URL`、`選項C圖片URL`、`選項D圖片URL`
+- 或 `圖片連結1`、`圖片連結2`、`圖片URL`（多張用 `;` 分隔）
+- 貼 Google Drive 分享連結都得，App 會自動轉做 thumbnail 顯示（記得檔案要「知道連結者可檢視」）
+- 新題目可以填 `解題`、`提示`、`題組指示`、`題組資料/表格`；留空都唔會壞。
+
+### 本機 Excel 重新產生（可選）
+
+如果仍然想用 Excel 做離線版本，改完 `Aristo_MC_game_qbank.xlsx` 後重新產生 `data.js` 就可以；在線版建議用上面 Google Sheet 方法。
+
+## 與 Apps Script 版本的分別
+
+- 題庫：GitHub 版內建 Aristo 中英雙語 **5,166 題**；Apps Script 版現時為 539 題。
+- 登入／名單：Apps Script 版用 Google 帳戶、老師名單同步；GitHub 靜態版目前用**本機 localStorage** 儲存稱呼、進度、錯題、標記（同一部裝置同一瀏覽器會保留），唔需要登入。
+- 跨裝置同步、老師後台／全班統計：需要再接 Google 登入或雲端資料庫，屬下一階段。
+- 題目更新：GitHub 版已支援 **Google Sheet 即時同步**，改 Sheet 後 Refresh 即見。
+
+## 圖片狀態
+
+Aristo 題庫有 1,789 題標記「有圖」；現時已附圖嘅係先前抽取嘅樣本題（12 題有實際圖片檔，另有部分題目有解題樣本）。其餘圖片題在 App 會顯示「圖片整理中」，並提供「略過此題」按鈕；下一階段會批次由原檔 PDF／DOCX 渲染裁切補齊全部圖片。
