@@ -1,0 +1,46 @@
+# Aristo MC Challenge — 工作流程紀錄
+
+## 1. 題庫整理
+- 來源：`ST0021_Aristo_ALL_MC_extracted`（原始 zip 解壓）
+- 解析 DOCX / DOC / PDF 題目與題組，產生：
+  - `Aristo_MC_qbank.xlsx`（5,166 題中英，基本題庫）
+  - `Aristo_MC_game_qbank.xlsx`（遊戲題庫，含章節、難度、技能、標籤、圖片標記等欄位）
+- 現時網站題庫：5,166 題（中文 2,583、英文 2,583）。
+
+## 2. Google Sheet 即時題庫
+- 已將 `Aristo_MC_game_qbank.xlsx` 上載至 Google Drive，另存為原生 Google Sheet `Aristo_MC_game_qbank`。
+- 分享權限：知道連結的任何人（檢視者）。
+- Google Sheet ID：`1fErWvEl7emfNQZ-ov77qMI32xkW-W-xQZCmI1mgEGVw`
+- App 用 `gviz/tq` JSONP 讀取「遊戲題庫」分頁；失敗時 fallback 到內建 `data.js`。
+
+## 3. 圖片抽取
+- 來源 PDF：
+  - 較新 DOCX 已有 PDF：`ST0021_Aristo_ALL_MC_extracted/.../*.pdf`
+  - 舊 DOC 先轉 DOCX，再用 LibreOffice 轉 PDF：`.tmp/aristo_pdf_full/...`
+- 每題以 PyMuPDF 找 `|!|題目ID|!|` 位置及選項 A 位置，取圖形區域（image rects + 附近 drawings + 圖內文字標籤），以 150 dpi 裁切。
+- 難題處理：
+  - 選項圖片／多圖：聯集同一題 block 內圖片
+  - 跨頁或同頁上方群組圖：用上一頁最後一組圖形或同頁上方圖形補回
+  - 圖片題少於 36 題：模擬卷用全部題目，滿分按實際題數
+
+## 4. QA／完整性清理
+- 第一輪 QA 移除：全白圖、極小碎片、長寬比異常、文字表格誤判。
+- 第二輪完整性檢查：逐張 PIL 驗證可讀取、非空白、尺寸合理、檔名對應 manifest；移除 12 張全白及 20 張過小碎片。
+- 後備補回 97 題（共 1,677／1,789，93.7%）。
+- 仍有 112 題待補；逐題清單見 `Aristo_MC_images_missing.csv`。
+
+## 5. App 與部署
+- Repo：`ksl-blip/biology-simulators`，資料夾：`mc-challenge/`
+- 公開網址：https://ksl-blip.github.io/biology-simulators/mc-challenge/
+- 功能：
+  - 練習模式（5/10/20/30 題、每題 60 秒、錯題優先重現、連續答對兩次清除、⭐ 標記）
+  - 進階篩選（中／英／混合、冊、章節、難度）
+  - 我的數據（正確率、強弱項、統計圖、測驗紀錄）
+  - 自選課題模擬卷（章號 1–43，最多 36 題、36 分鐘，獨立報告）
+  - 老師後台（本機示範：名單匯入、切換身份、全班統計、逐題作答分佈）
+- PR 紀錄：#31–#38（詳見 GitHub repo）。
+
+## 6. 待辦
+- 補回餘下 112 題圖片（缺失清單已提供）
+- 補齊 5,166 題「解題」（現時 32 題樣本）
+- 跨裝置 Google 登入／老師後台（需要雲端後端）
