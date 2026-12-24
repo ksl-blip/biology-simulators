@@ -126,6 +126,10 @@
     state.best = p.best;
     state.history = p.history;
     state.mockReports = p.mockReports;
+    // migrate old book-based all-books report key if present
+    if (state.mockReports['全部冊'] && !state.mockReports['all']) {
+      state.mockReports['all'] = { ...state.mockReports['全部冊'], fullScore: state.mockReports['全部冊'].fullScore || 36 };
+    }
     state.totalTimeSec = p.totalTimeSec;
   }
   function savePersistentMeta() {
@@ -432,12 +436,51 @@
     const old = sel.value;
     sel.innerHTML = '<option value="ALL">全部冊</option>' + books.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
     if ([...sel.options].some(o => o.value === old)) sel.value = old;
-    const mockSel = $('mock-paper');
-    if (mockSel) {
-      const oldMock = mockSel.value;
-      mockSel.innerHTML = '<option value="ALL">全部冊</option>' + books.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
-      if ([...mockSel.options].some(o => o.value === oldMock)) mockSel.value = oldMock;
+  }
+
+  function mockChapterList(lang) {
+    const items = DATA.filter(q => lang === 'BOTH' || q.lang === lang);
+    const map = new Map();
+    for (const q of items) {
+      const ch = String(q.ch || '').trim();
+      if (!ch) continue;
+      let e = map.get(ch);
+      if (!e) {
+        const title = chapterTitleClean(lang === 'EN' ? (q.chEn || q.chZh || '') : (q.chZh || q.chEn || ''));
+        e = { ch, title, count: 0 };
+        map.set(ch, e);
+      }
+      e.count += 1;
     }
+    return [...map.values()].sort((a, b) => Number(a.ch) - Number(b.ch));
+  }
+
+  function populateMockChapters() {
+    const sel = $('mock-chapter');
+    if (!sel) return;
+    const lang = $('mock-lang') ? $('mock-lang').value : 'ZH';
+    const old = sel.value;
+    const chapters = mockChapterList(lang);
+    const total = chapters.reduce((sum, c) => sum + c.count, 0);
+    sel.innerHTML = `<option value="ALL">全部課題（${total} 題）</option>` + chapters.map(c =>
+      `<option value="${escapeHtml(c.ch)}">第 ${escapeHtml(c.ch)} 章${c.title ? ' · ' + escapeHtml(c.title) : ''}（${c.count} 題）</option>`
+    ).join('');
+    if ([...sel.options].some(o => o.value === old)) sel.value = old;
+  }
+
+  function mockChapterLabel(chapter) {
+    if (!chapter || chapter === 'ALL') return '全部課題';
+    const q = DATA.find(x => String(x.ch) === String(chapter));
+    const title = q ? chapterTitleClean(q.chZh || q.chEn || '') : '';
+    return `第 ${chapter} 章${title ? ' · ' + title : ''}`;
+  }
+
+  function chapterTitleClean(title) {
+    return String(title || '').replace(/^第\s*\d+\s*章[\s·:：\-]*/u, '').trim();
+  }
+
+  function mockReportKey(chapter) {
+    return (!chapter || chapter === 'ALL') ? 'all' : 'ch' + chapter;
   }
 
   function filteredPool() {
@@ -492,6 +535,7 @@
     renderDashboard();
     populateBooks();
     populateChapters();
+    populateMockChapters();
     updateAvailable();
   }
 
@@ -547,15 +591,15 @@
     renderQuestion();
   }
 
-  function startMockQuiz(paper, lang) {
-    paper = paper || $('mock-paper').value || 'ALL';
+  function startMockQuiz(chapter, lang) {
+    chapter = chapter || $('mock-chapter').value || 'ALL';
     lang = lang || $('mock-lang').value || 'ZH';
-    const pool = DATA.filter(q => (lang === 'BOTH' || q.lang === lang) && (paper === 'ALL' || q.book === paper));
-    if (pool.length < 36) {
-      alert('此卷別／語言少於 36 題，未能開始模擬卷。請改用「全部冊」或其他語言。');
+    const pool = DATA.filter(q => (lang === 'BOTH' || q.lang === lang) && (chapter === 'ALL' || String(q.ch) === String(chapter)));
+    if (!pool.length) {
+      alert('此課題／語言沒有題目，請改用其他課題或語言。');
       return;
     }
-    const questions = shuffle(pool).slice(0, 36);
+    const questions = shuffle(pool).slice(0, Math.min(36, pool.length));
     state.mode = 'mock';
     state.questions = questions;
     state.idx = 0;
@@ -566,7 +610,7 @@
     state.answered = false;
     state.completedThisQuiz = false;
     state.mockSelections = new Array(questions.length).fill(null);
-    state.config = { mode: 'mock', paper, lang, count: questions.length, fullScore: 36 };
+    state.config = { mode: 'mock', chapter, lang, count: questions.length, fullScore: questions.length };
     state.quizStart = Date.now();
     showScreen('quiz');
     renderQuestion();
@@ -892,7 +936,7 @@
   }
 
   function persistMockReport(reason) {
-    const totalQ = 36;
+    const totalQ = state.questions.length;
     const seconds = Math.max(0, Math.round((Date.now() - state.quizStart) / 1000));
     let correct = 0;
     for (let i = 0; i < state.questions.length; i++) {
@@ -908,10 +952,12 @@
     state.correct = correct;
     state.score = correct;
     state.completedThisQuiz = true;
-    const paper = state.config?.paper || 'ALL';
-    const label = paper === 'ALL' ? '全部冊' : paper;
-    if (!state.mockReports[label]) state.mockReports[label] = { attempts: 0, best: 0, last: 0, totalCorrect: 0, totalTimeSec: 0, lastDate: 0 };
-    const rep = state.mockReports[label];
+    const chapter = state.config?.chapter || 'ALL';
+    const reportKey = mockReportKey(chapter);
+    const label = mockChapterLabel(chapter);
+    if (!state.mockReports[reportKey]) state.mockReports[reportKey] = { attempts: 0, best: 0, last: 0, totalCorrect: 0, totalTimeSec: 0, lastDate: 0, fullScore: totalQ };
+    const rep = state.mockReports[reportKey];
+    rep.fullScore = Math.max(Number(rep.fullScore) || 0, totalQ);
     rep.attempts += 1;
     rep.last = correct;
     rep.best = Math.max(Number(rep.best) || 0, correct);
@@ -936,11 +982,11 @@
   }
 
   function startMockFromDataButton() {
-    const paper = $('mock-paper').value || 'ALL';
+    const chapter = $('mock-chapter').value || 'ALL';
     const lang = $('mock-lang').value || 'ZH';
     showScreen('start');
     state.mode = 'quick';
-    startMockQuiz(paper, lang);
+    startMockQuiz(chapter, lang);
   }
 
   function showResult() {
@@ -974,9 +1020,10 @@
       $('result-title').textContent = acc >= 80 ? '好叻！' : acc >= 60 ? '唔錯！' : '繼續努力！';
       const answered = state.mockSelections.filter(Boolean).length;
       $('result-sub').textContent = `答對 ${correct} 題，共 ${total} 題${answered < total ? `（未作答 ${total - answered} 題）` : ''}。`;
-      const label = state.config?.paper === 'ALL' ? '全部冊' : (state.config?.paper || '');
-      const rep = state.mockReports[label];
-      $('result-best').textContent = rep ? `模擬卷最佳（${label}）：${rep.best}/${total} 分` : '';
+      const chapter = state.config?.chapter || 'ALL';
+      const label = mockChapterLabel(chapter);
+      const rep = state.mockReports[mockReportKey(chapter)];
+      $('result-best').textContent = rep ? `模擬卷最佳（${label}）：${rep.best}/${rep.fullScore || total} 分` : '';
     } else {
       $('result-pill').textContent = isNewBestQuick && state.score > 0 ? '🎉 新紀錄' : '挑戰完成';
       $('result-score').textContent = state.score.toLocaleString();
@@ -1072,18 +1119,23 @@
     $('data-student-line').textContent = `學生：${state.profile}　班別：${cls || '未設定'}`;
 
     // mock reports table
-    const groups = ['ALL', ...booksList()];
+    const chMeta = mockChapterList('BOTH');
+    const groups = [
+      { key: 'all', label: '全部課題' },
+      ...chMeta.map(c => ({ key: 'ch' + c.ch, label: `第 ${c.ch} 章${chapterTitleClean(c.title) ? ' · ' + chapterTitleClean(c.title) : ''}` })),
+    ];
     const rows = groups.map(g => {
-      const label = g === 'ALL' ? '全部冊' : g;
-      const rep = state.mockReports[label];
+      const label = g.label;
+      const rep = state.mockReports[g.key];
       if (!rep || !rep.attempts) {
         return `<tr><td>${escapeHtml(label)}</td><td class="num">0 次</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>—</td></tr>`;
       }
-      const avgRate = Math.round((rep.totalCorrect / (rep.attempts * 36)) * 100);
-      return `<tr><td>${escapeHtml(label)}</td><td class="num">${rep.attempts} 次</td><td class="num">${rep.best}/36</td><td class="num">${rep.last}/36</td><td class="num">${avgRate}%</td><td class="num">${formatDuration(Math.round(rep.totalTimeSec / rep.attempts))}</td><td>${formatDateTime(rep.lastDate)}</td></tr>`;
+      const full = Number(rep.fullScore) || 36;
+      const avgRate = Math.round((rep.totalCorrect / (rep.attempts * full)) * 100);
+      return `<tr><td>${escapeHtml(label)}</td><td class="num">${rep.attempts} 次</td><td class="num">${rep.best}/${full}</td><td class="num">${rep.last}/${full}</td><td class="num">${avgRate}%</td><td class="num">${formatDuration(Math.round(rep.totalTimeSec / rep.attempts))}</td><td>${formatDateTime(rep.lastDate)}</td></tr>`;
     }).join('');
     $('mock-report').innerHTML = `<div class="table-scroll"><table class="data-table">
-      <thead><tr><th>卷別</th><th class="num">次數</th><th class="num">最高分</th><th class="num">最近一次</th><th class="num">平均得分率</th><th class="num">平均用時</th><th>最近日期</th></tr></thead>
+      <thead><tr><th>課題</th><th class="num">次數</th><th class="num">最高分</th><th class="num">最近一次</th><th class="num">平均得分率</th><th class="num">平均用時</th><th>最近日期</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
 
     // strengths / weaknesses
@@ -1281,6 +1333,7 @@
     $('f-chapter').addEventListener('change', updateAvailable);
     $('f-diff').addEventListener('change', updateAvailable);
     $('f-timer').addEventListener('change', updateAvailable);
+    $('mock-lang').addEventListener('change', populateMockChapters);
 
     $('count-pills').querySelectorAll('.choice-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1359,7 +1412,7 @@
     $('btn-again').addEventListener('click', () => {
       if (!state.config) { goHome(); return; }
       if (state.config.mode === 'mock') {
-        startMockQuiz(state.config.paper, state.config.lang);
+        startMockQuiz(state.config.chapter, state.config.lang);
       } else {
         const pool = scopedPool(filteredPool());
         if (!pool.length) { goHome(); return; }
@@ -1452,6 +1505,7 @@
     renderDashboard();
     populateBooks();
     populateChapters();
+    populateMockChapters();
     bindEvents();
     updateAvailable();
     showScreen('start');
