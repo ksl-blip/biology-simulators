@@ -1,0 +1,70 @@
+{
+ "updated": "2026-12-24T11:32:14",
+ "questions_total": 5166,
+ "image_flagged_total": 1789,
+ "images_available": 1677,
+ "images_missing": 112,
+ "coverage_pct": 93.7,
+ "by_language": {
+  "ZH_total": 863,
+  "ZH_have": 813,
+  "EN_total": 926,
+  "EN_have": 864
+ },
+ "by_book": {
+  "1A": {
+   "total": 283,
+   "have": 261
+  },
+  "1B": {
+   "total": 214,
+   "have": 207
+  },
+  "2A": {
+   "total": 396,
+   "have": 395
+  },
+  "2B": {
+   "total": 247,
+   "have": 233
+  },
+  "2C": {
+   "total": 266,
+   "have": 244
+  },
+  "3": {
+   "total": 58,
+   "have": 56
+  },
+  "4": {
+   "total": 206,
+   "have": 175
+  },
+  "5": {
+   "total": 43,
+   "have": 43
+  },
+  "6": {
+   "total": 18,
+   "have": 14
+  },
+  "7": {
+   "total": 8,
+   "have": 8
+  },
+  "8": {
+   "total": 50,
+   "have": 41
+  }
+ },
+ "missing_by_status": {
+  "no-graphic": 30,
+  "too-small": 15,
+  "qa-removed-crop": 27,
+  "qa-removed-text-drawing": 30,
+  "integrity-removed-fragment": 6,
+  "integrity-removed-blank": 3,
+  "id-not-found": 1
+ },
+ "explanations_sample_count": 32
+}

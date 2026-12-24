@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>Aristo MC Challenge — 工作流程與產物</title>
+  <style>
+    :root { --bg:#f3f7f5; --card:#fff; --ink:#14201c; --muted:#5b6b65; --line:#dce7e2; --brand:#0f766e; --brand-dark:#0b5a54; --brand-soft:#e2f3ef; --good:#15803d; --warn:#b45309; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:16px; background:radial-gradient(circle at 10% 0%,#dff5ee 0%,transparent 34%),var(--bg); color:var(--ink); font-family:"Noto Sans TC","PingFang HK","Microsoft JhengHei","Segoe UI",system-ui,sans-serif; line-height:1.55; }
+    .wrap { max-width:920px; margin:0 auto; }
+    header { display:flex; align-items:center; gap:12px; margin:6px 0 18px; }
+    .mark { width:44px; height:44px; border-radius:13px; background:linear-gradient(140deg,#0f766e,#14b8a6); color:#fff; display:grid; place-items:center; font-weight:800; }
+    h1 { font-size:1.25rem; margin:0; }
+    .sub { color:var(--muted); font-size:0.82rem; margin-top:2px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 26px rgba(12,52,44,.07); padding:18px; margin-bottom:14px; }
+    h2 { font-size:1.02rem; margin:0 0 10px; }
+    p { margin:6px 0; }
+    .muted { color:var(--muted); font-size:0.88rem; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    a.btn { display:inline-block; text-decoration:none; padding:9px 14px; border-radius:11px; font-weight:700; font-size:0.88rem; background:var(--brand-soft); color:var(--brand-dark); border:1.5px solid transparent; }
+    a.btn.primary { background:linear-gradient(135deg,#0f766e,#0e8f82); color:#fff; }
+    a.btn.ghost { background:#fff; border-color:var(--line); color:var(--brand-dark); }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:10px; }
+    .metric { background:var(--brand-soft); border-radius:12px; padding:11px 10px; }
+    .metric strong { display:block; font-size:1.35rem; color:var(--brand-dark); line-height:1.2; }
+    .metric span { font-size:0.76rem; color:var(--muted); }
+    .bar { height:9px; background:#eaf2ef; border-radius:99px; overflow:hidden; margin-top:5px; }
+    .bar > i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#14b8a6,#0f766e); }
+    table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+    th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:var(--muted); font-size:0.76rem; background:#f7fbf9; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .tight td, .tight th { padding:6px 7px; }
+    .steps { list-style:none; padding:0; margin:0; display:grid; gap:9px; }
+    .steps li { display:flex; gap:9px; align-items:flex-start; font-size:0.9rem; }
+    .dot { flex:0 0 22px; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:0.72rem; font-weight:800; margin-top:1px; }
+    .dot.done { background:#e5f6ea; color:var(--good); }
+    .dot.todo { background:#fff3dc; color:var(--warn); }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .list { display:grid; gap:7px; font-size:0.87rem; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:700; background:var(--brand-soft); color:var(--brand-dark); }
+    .pill.warn { background:#fff3dc; color:#8a4b05; }
+    .pill.good { background:#e5f6ea; color:#166534; }
+    code { background:#f1f6f4; padding:1px 5px; border-radius:5px; font-size:0.82em; }
+    a { color:var(--brand-dark); }
+    .log-item { padding:8px 0; border-bottom:1px dashed var(--line); font-size:0.86rem; }
+    .log-item:last-child { border-bottom:none; }
+    .log-date { color:var(--muted); font-size:0.76rem; }
+    footer { text-align:center; color:#8a9a94; font-size:0.75rem; padding:8px 0 20px; }
+    @media (max-width:700px) {
+      body { padding:10px; }
+      .metrics { grid-template-columns:repeat(2,1fr); }
+      .two-col { grid-template-columns:1fr; }
+      h1 { font-size:1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="mark">MC</div>
+      <div>
+        <h1>Aristo MC Challenge — 工作流程與產物</h1>
+        <div class="sub">最後更新：2026-12-24 · 可從手機直接查看進度及下載產物</div>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>成果入口</h2>
+      <p class="muted">用手指點開即可查看；所有連結都係公開或已設定「知道連結者可檢視」。</p>
+      <div class="btn-row">
+        <a class="btn primary" href="../">開啟 MC Challenge</a>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1fErWvEl7emfNQZ-ov77qMI32xkW-W-xQZCmI1mgEGVw/edit" target="_blank" rel="redirect">Google Sheet 題庫</a>
+        <a class="btn ghost" href="https://github.com/ksl-blip/biology-simulators" target="_blank" rel="redirect">GitHub Repo</a>
+        <a class="btn ghost" href="../artifacts/Aristo_MC_images_missing.csv">下載缺失圖片清單 CSV</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>目前狀態</h2>
+      <div class="metrics">
+        <div class="metric"><strong>5,166</strong><span>題庫題目（中英）</span></div>
+        <div class="metric"><strong>1,677 / 1,789</strong><span>有圖題已附圖（93.7%）</span></div>
+        <div class="metric"><strong>112</strong><span>圖片待補</span></div>
+        <div class="metric"><strong>32</strong><span>解題樣本（其餘待補）</span></div>
+      </div>
+      <table class="tight" style="margin-top:12px">
+        <tr><th>項目</th><th>狀態</th></tr>
+        <tr><td>Google Sheet 即時題庫</td><td><span class="pill good">已連接</span> · 5,166 題 · 改 Sheet 後 Refresh 即見</td></tr>
+        <tr><td>練習模式／儀表板／錯題優先／標記</td><td><span class="pill good">已上線</span></td></tr>
+        <tr><td>模擬卷（自選課題、章號 1–43、最多 36 題／36 分鐘）</td><td><span class="pill good">已上線</span></td></tr>
+        <tr><td>我的數據（強弱項、統計圖、測驗紀錄）</td><td><span class="pill good">已上線</span></td></tr>
+        <tr><td>老師後台（本機示範：名單、全班統計、逐題分佈）</td><td><span class="pill good">已上線</span></td></tr>
+        <tr><td>圖片缺失清單／工作流程文件</td><td>見下方產物下載</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>工作流程</h2>
+      <ul class="steps">
+        <li><span class="dot done">✓</span><div><strong>題庫整理</strong>：由 Aristo 原始 DOCX／DOC／PDF 解析成 <code>Aristo_MC_game_qbank.xlsx</code>（5,166 題中英）。</div></li>
+        <li><span class="dot done">✓</span><div><strong>GitHub Pages App</strong>：建立本地／線上 MC Challenge，加入練習模式、儀表板、錯題優先重現、標記、篩選、我的數據、模擬卷、老師後台。</div></li>
+        <li><span class="dot done">✓</span><div><strong>Google Sheet 即時同步</strong>：上載題庫並轉做原生 Google Sheet，App 以 gviz JSONP 即時讀取；失效時用內建 <code>data.js</code> 備援。</div></li>
+        <li><span class="dot done">✓</span><div><strong>圖片批次抽取</strong>：把來源文件轉 PDF，渲染頁面並自動裁切圖形區域（保留文字方塊標籤）；以 WebP 儲存。</div></li>
+        <li><span class="dot done">✓</span><div><strong>圖片 QA／完整性清理</strong>：移除全白、碎片、比例異常、文字表格誤判圖片；保留可用圖片。</div></li>
+        <li><span class="dot done">✓</span><div><strong>圖片補回</strong>：用同頁上方圖形、上一頁群組圖、全題圖片區塊等備用方法補回 97 題；現時 1,677／1,789。</div></li>
+        <li><span class="dot done">✓</span><div><strong>自選課題模式</strong>：模擬卷改以章號（第 1–43 章）分課題，選單顯示課題名及題數；少於 36 題時用該課全部題目。</div></li>
+        <li><span class="dot todo">…</span><div><strong>待辦</strong>：補回餘下 112 題圖片；補齊 5,166 題解題；跨裝置 Google 登入／老師後台。</div></li>
+      </ul>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <h2>圖片覆蓋率（按冊）</h2>
+        <table class="tight">
+          <thead><tr><th>冊</th><th class="num">已有／總數</th><th style="width:38%">覆蓋率</th></tr></thead>
+          <tbody>
+            <tr><td>1A</td><td class="num">261 / 283</td><td><div class="bar"><i style="width:92.2%"></i></div></td></tr>
+            <tr><td>1B</td><td class="num">207 / 214</td><td><div class="bar"><i style="width:96.7%"></i></div></td></tr>
+            <tr><td>2A</td><td class="num">395 / 396</td><td><div class="bar"><i style="width:99.7%"></i></div></td></tr>
+            <tr><td>2B</td><td class="num">233 / 247</td><td><div class="bar"><i style="width:94.3%"></i></div></td></tr>
+            <tr><td>2C</td><td class="num">244 / 266</td><td><div class="bar"><i style="width:91.7%"></i></div></td></tr>
+            <tr><td>3</td><td class="num">56 / 58</td><td><div class="bar"><i style="width:96.6%"></i></div></td></tr>
+            <tr><td>4</td><td class="num">175 / 206</td><td><div class="bar"><i style="width:85.0%"></i></div></td></tr>
+            <tr><td>5</td><td class="num">43 / 43</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
+            <tr><td>6</td><td class="num">14 / 18</td><td><div class="bar"><i style="width:77.8%"></i></div></td></tr>
+            <tr><td>7</td><td class="num">8 / 8</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
+            <tr><td>8</td><td class="num">41 / 50</td><td><div class="bar"><i style="width:82.0%"></i></div></td></tr>
+          </tbody>
+        </table>
+        <p class="muted">中文：813／863（94.2%）· 英文：864／926（93.3%）</p>
+      </section>
+
+      <section class="card">
+        <h2>112 題缺失原因</h2>
+        <table class="tight">
+          <thead><tr><th>原因</th><th class="num">題數</th></tr></thead>
+          <tbody>
+            <tr><td>找不到圖形</td><td class="num">30</td></tr>
+            <tr><td>裁切範圍過小</td><td class="num">15</td></tr>
+            <tr><td>QA 移除（比例／碎片）</td><td class="num">27</td></tr>
+            <tr><td>文字表格誤判</td><td class="num">30</td></tr>
+            <tr><td>過小碎片</td><td class="num">6</td></tr>
+            <tr><td>全白圖</td><td class="num">3</td></tr>
+            <tr><td>找不到題目 ID</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">完整逐題清單：<a href="../artifacts/Aristo_MC_images_missing.csv">Aristo_MC_images_missing.csv</a></p>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>產物下載</h2>
+      <div class="list">
+        <div>📄 <a href="../artifacts/Aristo_MC_images_missing.csv">Aristo_MC_images_missing.csv</a> — 112 題缺失圖片清單（語言、題目ID、狀態、冊、章節、題幹）</div>
+        <div>🗂️ <a href="../artifacts/image_manifest_ok.json">image_manifest_ok.json</a> — 1,677 張已附圖圖片清單（題目ID、語言、檔名、尺寸）</div>
+        <div>📊 <a href="../artifacts/coverage.json">coverage.json</a> — 覆蓋率統計報告（按語言／冊／缺失原因）</div>
+        <div>📝 <a href="../artifacts/workflow.md">workflow.md</a> — 圖片抽取、QA、上線流程紀錄</div>
+        <div>📚 <a href="https://docs.google.com/spreadsheets/d/1fErWvEl7emfNQZ-ov77qMI32xkW-W-xQZCmI1mgEGVw/edit" target="_blank" rel="redirect">Google Sheet「Aristo_MC_game_qbank」</a> — 可直接編輯題庫（「遊戲題庫」分頁）</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>近期更新紀錄</h2>
+      <div class="log-item"><span class="log-date">2026-12-24</span> · 合併 #36 圖片完整性清理、#37 自選課題模式、#38 補回 97 題圖片（共 1,677／1,789）</div>
+      <div class="log-item"><span class="log-date">2026-12-21</span> · 合併 #31–#35：v2/v3 功能、Google Sheet 即時同步、批次圖片、QA 清理</div>
+      <div class="log-item"><span class="log-date">2026-12-19～20</span> · 完成 Aristo 5,166 題題庫及本地 MC Challenge v1</div>
+    </section>
+
+    <section class="card">
+      <h2>點樣跟進工作流程</h2>
+      <ul style="margin:0;padding-left:1.2rem;font-size:0.9rem">
+        <li><strong>Telegram</strong>：我每次完成一個批次會發進度、檔案同連結。</li>
+        <li><strong>此頁</strong>：狀態、覆蓋率、缺失清單、下載產物；每次更新我會重新部署。</li>
+        <li><strong>MC Challenge App</strong>：直接試玩及驗證新功能。</li>
+        <li><strong>Google Sheet</strong>：看／改題庫內容；修改後網站 Refresh 即見。</li>
+        <li><strong>GitHub Repo</strong>：查看 PR、commit 及檔案變更。</li>
+      </ul>
+      <p class="muted" style="margin-top:10px">執行環境：DESKTOP-T1QUA89 · Windows Desktop；本地工作目錄：<code>C:\Users\user\Doubao\chats\2026-12-15\new-chat-19\ST0018 DSH Telegram</code></p>
+    </section>
+
+    <footer>Aristo MC Challenge · 工作流程與產物頁 · GitHub Pages</footer>
+  </div>
+</body>
+</html>
