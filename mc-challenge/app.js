@@ -16,7 +16,7 @@
     legacyHistory: 'aristo_mc_history_v1',
     accounts: 'aristo_mc_accounts_v1',
     session: 'aristo_mc_session_v1',
-    whitelist: 'aristo_mc_email_whitelist_v1',
+    whitelist: 'aristo_mc_teacher_whitelist_v1',
   };
 
   const state = {
@@ -1440,7 +1440,7 @@
     });
     $('btn-data-back').addEventListener('click', goHome);
     $('btn-open-teacher').addEventListener('click', () => {
-      if (!isAdminEmail(currentAccountEmail)) return;
+      if (!isWhitelisted(currentAccountEmail)) return;
       renderTeacherScreen();
       renderWhitelistUI();
       showScreen('teacher');
@@ -1570,7 +1570,7 @@
       }
       if (logout) logout.classList.remove('hidden');
       if (editBtn) editBtn.classList.add('hidden');
-      if (teacherCard) teacherCard.classList.toggle('hidden', !isAdminEmail(account.email));
+      if (teacherCard) teacherCard.classList.toggle('hidden', !isWhitelisted(account.email));
     } else {
       if (badge) { badge.textContent = ''; badge.classList.add('hidden'); badge.removeAttribute('title'); }
       if (logout) logout.classList.add('hidden');
@@ -1595,11 +1595,7 @@
   function initAuth() {
     loadWhitelist();
     const accounts = loadAccounts();
-    let session = getSessionAccount();
-    if (session && !isWhitelisted(session.email)) {
-      session = null;
-      try { localStorage.removeItem(STORAGE.session); } catch {}
-    }
+    const session = getSessionAccount();
     if (session) {
       renderAccount(session);
       setAuthGate(false);
@@ -1624,11 +1620,6 @@
       const enName = String($('auth-en').value || '').trim();
       if (!isValidSchoolEmail(email)) {
         showAuthError('只接受 @fss.edu.hk 學校電郵（例如：chanmt@fss.edu.hk）。');
-        $('auth-email').focus();
-        return;
-      }
-      if (!isWhitelisted(email)) {
-        showAuthError('此電郵未在白名單，請聯絡老師將電郵加入白名單。');
         $('auth-email').focus();
         return;
       }
