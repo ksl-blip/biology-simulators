@@ -77,6 +77,11 @@ button { cursor: pointer; }
 }
 #google-signin-btn { min-height: 44px; display: flex; align-items: center; justify-content: center; }
 .google-signin-wrap .small-note { margin: 0; text-align: center; }
+.card textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px;
+  background: #fbfdfc; color: var(--ink); outline: none; resize: vertical;
+}
+.card textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 
 .app-shell { max-width: 920px; margin: 0 auto; padding: 18px 16px 40px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px 18px; }
