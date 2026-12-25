@@ -55,6 +55,7 @@
 - 登入時驗證 Google ID token 的 issuer、audience、`email_verified`、`hd` 及 `@fss.edu.hk` 電郵；非學校帳戶被拒。由 Google 個人檔案自動抽取中文姓名（CJK）及 English Name；reload 後以 localStorage session 保持登入，登出後再按 Google 登入。
 - 只容許系統「可登入名單」（`aristo_mc_login_allowlist_v1`）內的電郵登入；預設只有 `ksl@fss.edu.hk`（管理員不可移除）；老師後台可加入 `電郵,班別,中文姓名,English Name`（支援每行一項），登入時優先採用名單的姓名及班別。
 - 學生首次 Google 登入後即建立對應 profile 並套用名單班別，老師後台「全班完成情況」會自動顯示學生姓名（即使未開始答題）；老師後台白名單成員自動容許登入。
+- 學生編號由電郵地址首六個數字擷取（例如 `s123456@fss.edu.hk` → `123456`）；老師後台全班表新增「學生編號」欄，學生主頁亦顯示班別及學生編號。可登入名單 chip 亦會顯示學號方便核對。
 - 老師後台另設白名單（`aristo_mc_teacher_whitelist_v1`），預設只有 `ksl@fss.edu.hk`（管理員電郵不可移除）；只有白名單內電郵見到及進入老師後台。
 - 白名單老師可在老師後台一次過新增／逐個移除可進入後台的電郵（只接受 `@fss.edu.hk`）。
 - 老師後台的全班完成情況及逐題作答分佈只計學生：自動排除老師白名單帳戶（按帳戶中文姓名對應 profile）及預設「同學」示範 profile。

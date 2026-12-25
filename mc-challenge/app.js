@@ -425,7 +425,11 @@
   function renderProfile() {
     $('profile-name').textContent = state.profile || '同學';
     const cls = classOf(state.profile);
-    $('profile-sub').textContent = cls ? `班別：${cls}` : '班別：未設定（老師匯入名單後會自動顯示）';
+    const studentNo = getStudentNoForProfile(state.profile);
+    const parts = [];
+    if (cls) parts.push(`班別：${cls}`);
+    if (studentNo) parts.push(`學生編號：${studentNo}`);
+    $('profile-sub').textContent = parts.length ? parts.join(' · ') : '班別：未設定（老師匯入名單後會自動顯示）';
   }
 
   function renderDashboard() {
@@ -1264,8 +1268,10 @@
     for (const n of Object.keys(state.profiles)) { if (!isExcludedFromOverallProfile(n) && !seen.has(n)) { names.push(n); seen.add(n); } }
     const rows = names.map(name => {
       const s = profileSummary(name);
+      const studentNo = getStudentNoForProfile(name);
       return `<tr class="${name === state.profile ? 'active-row' : ''}">
         <td>${escapeHtml(name)}${name === state.profile ? ' <span class="badge">目前</span>' : ''}</td>
+        <td>${escapeHtml(studentNo || '—')}</td>
         <td>${escapeHtml(s.class || '—')}</td>
         <td class="num">${s.completions}</td>
         <td class="num">${s.attempts}</td>
@@ -1277,8 +1283,8 @@
       </tr>`;
     }).join('');
     $('teacher-table').innerHTML = `<div class="table-scroll"><table class="data-table">
-      <thead><tr><th>學生</th><th>班別</th><th class="num">測驗次數</th><th class="num">答題數</th><th class="num">正確率</th><th class="num">累計用時</th><th class="num">最佳分數</th><th>最近活躍</th><th>操作</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="9">未有學生資料</td></tr>'}</tbody></table></div>`;
+      <thead><tr><th>學生</th><th>學生編號</th><th>班別</th><th class="num">測驗次數</th><th class="num">答題數</th><th class="num">正確率</th><th class="num">累計用時</th><th class="num">最佳分數</th><th>最近活躍</th><th>操作</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="10">未有學生資料</td></tr>'}</tbody></table></div>`;
 
     // per-question distribution across all profiles (quick + mock)
     const agg = new Map();
@@ -1612,6 +1618,20 @@
     if (!isValidSchoolEmail(e)) return false;
     return loadLoginAllowlist().some(x => x.email === e) || isWhitelisted(e);
   }
+  function studentNoFromEmail(email) {
+    const digits = String(email || '').match(/\d/g);
+    if (!digits) return '';
+    return digits.slice(0, 6).join('');
+  }
+  function getAccountByProfileName(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return null;
+    return loadAccounts().find(a => String(a.zhName || '').trim() === clean) || null;
+  }
+  function getStudentNoForProfile(name) {
+    const account = getAccountByProfileName(name);
+    return account ? studentNoFromEmail(account.email) : '';
+  }
   function isValidZhName(name) {
     const s = String(name || '').trim();
     return s.length >= 1 && s.length <= 40 && /[\u4e00-\u9fff]/.test(s);
@@ -1917,7 +1937,8 @@
     const list = loadLoginAllowlist();
     el.innerHTML = list.map(e => {
       const admin = ADMIN_EMAILS.includes(e.email);
-      const meta = [e.class, e.zhName, e.enName].filter(Boolean).join(' · ');
+      const studentNo = studentNoFromEmail(e.email);
+      const meta = [e.class, studentNo ? `學號 ${studentNo}` : '', e.zhName, e.enName].filter(Boolean).join(' · ');
       return `<span class="roster-chip"><strong>${escapeHtml(e.email)}</strong>${meta ? ` <span class="muted">${escapeHtml(meta)}</span>` : ''}${admin
         ? ' <span class="badge">管理員</span>'
         : ` <button type="button" class="mini-btn danger" data-del-login-allow="${escapeHtml(e.email)}">移除</button>`}</span>`;
