@@ -19,7 +19,7 @@
         </div>
       </div>
       <h2>學校 Google 帳戶登入</h2>
-      <p class="auth-intro">只接受 <strong>@fss.edu.hk</strong> 學校 Google 帳戶。登入一次後，如不登出，下次毋須再登入。</p>
+      <p class="auth-intro">只接受<strong>系統名單內</strong>的 <strong>@fss.edu.hk</strong> 學校 Google 帳戶。登入一次後，如不登出，下次毋須再登入；未列入名單請聯絡老師。</p>
       <div class="google-signin-wrap">
         <div id="google-signin-btn"></div>
         <p id="google-signin-status" class="small-note">正在載入 Google 登入…</p>
@@ -316,6 +316,16 @@
           </div>
           <p id="whitelist-msg" class="small-note hidden"></p>
           <div id="whitelist-list" class="roster-list"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">可登入名單（只容許名單內電郵登入）</h3>
+          <p class="small-note">只接受 <code>@fss.edu.hk</code> 電郵。每行格式：<code>電郵,班別,中文姓名,English Name</code>（例如 <code>chanmt@fss.edu.hk,2A,陳大文,Chan Tai Man</code>；班別可留空；亦可只填電郵，姓名會用 Google 個人檔案）。登入後系統會自動用名單姓名建立及顯示學生資料。</p>
+          <textarea id="login-allow-input" rows="3" placeholder="chanmt@fss.edu.hk,2A,陳大文,Chan Tai Man&#10;leemm@fss.edu.hk,2A,李小明,Lee Siu Ming"></textarea>
+          <div class="start-actions">
+            <button id="btn-add-login-allow" class="primary" type="button">加入可登入名單</button>
+          </div>
+          <p id="login-allow-msg" class="small-note hidden"></p>
+          <div id="login-allow-list" class="roster-list"></div>
         </div>
         <div class="card">
           <h3 class="section-title">匯入學生名單</h3>

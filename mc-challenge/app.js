@@ -17,6 +17,7 @@
     accounts: 'aristo_mc_accounts_v1',
     session: 'aristo_mc_session_v1',
     whitelist: 'aristo_mc_teacher_whitelist_v1',
+    loginAllowlist: 'aristo_mc_login_allowlist_v1',
   };
 
   const state = {
@@ -1443,6 +1444,7 @@
       if (!isWhitelisted(currentAccountEmail)) return;
       renderTeacherScreen();
       renderWhitelistUI();
+      renderLoginAllowlistUI();
       showScreen('teacher');
     });
     $('btn-teacher-back').addEventListener('click', goHome);
@@ -1500,12 +1502,23 @@
       renderWhitelistUI();
       whitelistMessage('已移除 ' + email, false);
     });
+    $('btn-add-login-allow').addEventListener('click', addLoginAllowFromInput);
+    $('login-allow-list').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-del-login-allow]');
+      if (!btn) return;
+      const email = normalizeEmail(btn.dataset.delLoginAllow);
+      if (ADMIN_EMAILS.includes(email)) { loginAllowMessage('管理員電郵不可移除。', true); return; }
+      saveLoginAllowlist(loadLoginAllowlist().filter(x => x.email !== email));
+      renderLoginAllowlistUI();
+      loginAllowMessage('已移除 ' + email, false);
+    });
     document.addEventListener('keydown', handleKey);
   }
 
   // ---------- student registration / session ----------
   const DEFAULT_WHITELIST = ['ksl@fss.edu.hk'];
   const ADMIN_EMAILS = ['ksl@fss.edu.hk'];
+  const DEFAULT_LOGIN_ALLOW = [{ email: 'ksl@fss.edu.hk', class: '', zhName: '鄺劭良', enName: 'Kwong Siu Leung Kenny' }];
   let currentAccountEmail = '';
   function normalizeEmail(v) { return String(v || '').trim().toLowerCase(); }
   function loadAccounts() {
@@ -1548,6 +1561,56 @@
     if (!clean) return true;
     if (clean === '同學') return true;
     return getTeacherProfileNames().has(clean);
+  }
+  function normalizeLoginAllowEntry(e) {
+    if (!e || typeof e !== 'object') return null;
+    const email = normalizeEmail(e.email);
+    if (!isValidSchoolEmail(email)) return null;
+    return {
+      email,
+      class: String(e.class || '').trim().slice(0, 20),
+      zhName: String(e.zhName || '').trim().slice(0, 40),
+      enName: String(e.enName || '').trim().slice(0, 80),
+      createdAt: Number(e.createdAt) || Date.now(),
+    };
+  }
+  function loadLoginAllowlist() {
+    const raw = safeJson(STORAGE.loginAllowlist, null);
+    const map = new Map();
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        const e = normalizeLoginAllowEntry(item);
+        if (e && !map.has(e.email)) map.set(e.email, e);
+      }
+    }
+    let list = [...map.values()];
+    for (const admin of ADMIN_EMAILS) {
+      if (!list.some(x => x.email === admin)) {
+        const def = DEFAULT_LOGIN_ALLOW.find(x => x.email === admin) || { email: admin, class: '', zhName: '', enName: '' };
+        list.unshift({ ...def, createdAt: Date.now() });
+      }
+    }
+    if (!Array.isArray(raw) || list.length !== raw.length) saveLoginAllowlist(list);
+    return list;
+  }
+  function saveLoginAllowlist(list) {
+    const clean = [];
+    for (const raw of Array.isArray(list) ? list : []) {
+      const e = normalizeLoginAllowEntry(raw);
+      if (!e) continue;
+      const i = clean.findIndex(x => x.email === e.email);
+      if (i >= 0) clean[i] = { ...clean[i], ...e }; else clean.push(e);
+    }
+    safeSet(STORAGE.loginAllowlist, JSON.stringify(clean));
+  }
+  function getLoginAllowEntry(email) {
+    const e = normalizeEmail(email);
+    return loadLoginAllowlist().find(x => x.email === e) || null;
+  }
+  function isLoginAllowed(email) {
+    const e = normalizeEmail(email);
+    if (!isValidSchoolEmail(e)) return false;
+    return loadLoginAllowlist().some(x => x.email === e) || isWhitelisted(e);
   }
   function isValidZhName(name) {
     const s = String(name || '').trim();
@@ -1601,6 +1664,12 @@
     if (!state.profiles[profileName]) state.profiles[profileName] = makeProfile(profileName);
     ensureProfileShape(state.profiles[profileName]);
     if (profileName !== state.profile) switchProfile(profileName);
+    if (account.class) {
+      const p = ensureProfileShape(state.profiles[profileName]);
+      p.class = String(account.class).trim().slice(0, 20);
+      const r = state.roster.find(x => x.name === profileName);
+      if (r) r.class = p.class;
+    }
     saveActiveProfile();
     safeSet(STORAGE.session, normalizeEmail(account.email));
     renderAccount(account);
@@ -1684,17 +1753,30 @@
   function handleGoogleCredential(response) {
     try {
       const parsed = parseGoogleCredential(response && response.credential);
+      if (!isLoginAllowed(parsed.email)) {
+        throw new Error('此 Google 帳戶不在登入名單，請聯絡老師將你的學校電郵加入可登入名單。');
+      }
+      const allow = getLoginAllowEntry(parsed.email);
+      const allowZh = allow && isValidZhName(allow.zhName) ? allow.zhName : '';
+      const allowEn = allow && isValidEnName(allow.enName) ? allow.enName : '';
+      const allowClass = allow ? String(allow.class || '').trim().slice(0, 20) : '';
       const accounts = loadAccounts();
       let account = accounts.find(a => normalizeEmail(a.email) === parsed.email);
       if (account) {
-        if (!isValidZhName(account.zhName)) account.zhName = parsed.zhName;
-        if (!isValidEnName(account.enName)) account.enName = parsed.enName;
+        if (!isValidZhName(account.zhName)) account.zhName = allowZh || parsed.zhName;
+        if (!isValidEnName(account.enName)) account.enName = allowEn || parsed.enName;
+        if (allowZh && account.zhName !== allowZh && !state.profiles[allowZh]) account.zhName = allowZh;
+        if (allowEn && account.enName !== allowEn && !state.profiles[allowEn]) account.enName = allowEn;
+        if (allowClass && !account.class) account.class = allowClass;
         account.picture = parsed.picture || account.picture || '';
         account.googleSub = parsed.sub || account.googleSub || '';
         account.via = 'google';
       } else {
         account = {
-          email: parsed.email, zhName: parsed.zhName, enName: parsed.enName,
+          email: parsed.email,
+          zhName: allowZh || parsed.zhName,
+          enName: allowEn || parsed.enName,
+          class: allowClass,
           picture: parsed.picture, googleSub: parsed.sub, via: 'google', createdAt: Date.now(),
         };
         accounts.push(account);
@@ -1738,8 +1820,13 @@
 
   function initAuth() {
     loadWhitelist();
+    loadLoginAllowlist();
     const accounts = loadAccounts();
-    const session = getSessionAccount();
+    let session = getSessionAccount();
+    if (session && !isLoginAllowed(session.email)) {
+      session = null;
+      try { localStorage.removeItem(STORAGE.session); } catch {}
+    }
     if (session) {
       renderAccount(session);
       setAuthGate(false);
@@ -1803,6 +1890,68 @@
     $('whitelist-input').value = '';
     renderWhitelistUI();
     whitelistMessage(added ? `已加入 ${added} 個電郵到白名單。` : '這些電郵已在白名單。', false);
+  }
+
+  function loginAllowMessage(msg, isError) {
+    const el = $('login-allow-msg');
+    if (!el) return;
+    if (!msg) { el.textContent = ''; el.classList.add('hidden'); return; }
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    el.style.color = isError ? 'var(--bad)' : 'var(--good)';
+  }
+  function parseLoginAllowLine(line) {
+    const parts = String(line || '').trim().split(/[，,\t]+/).map(x => x.trim());
+    if (!parts.length || !parts[0]) return null;
+    const email = normalizeEmail(parts[0]);
+    if (!email) return null;
+    let cls = '', zh = '', en = '';
+    if (parts.length >= 4) { cls = parts[1]; zh = parts[2]; en = parts[3]; }
+    else if (parts.length === 3) { zh = parts[1]; en = parts[2]; }
+    else if (parts.length === 2) { zh = parts[1]; }
+    return { email, class: cls, zhName: zh, enName: en };
+  }
+  function renderLoginAllowlistUI() {
+    const el = $('login-allow-list');
+    if (!el) return;
+    const list = loadLoginAllowlist();
+    el.innerHTML = list.map(e => {
+      const admin = ADMIN_EMAILS.includes(e.email);
+      const meta = [e.class, e.zhName, e.enName].filter(Boolean).join(' · ');
+      return `<span class="roster-chip"><strong>${escapeHtml(e.email)}</strong>${meta ? ` <span class="muted">${escapeHtml(meta)}</span>` : ''}${admin
+        ? ' <span class="badge">管理員</span>'
+        : ` <button type="button" class="mini-btn danger" data-del-login-allow="${escapeHtml(e.email)}">移除</button>`}</span>`;
+    }).join('');
+  }
+  function addLoginAllowFromInput() {
+    const rawLines = String($('login-allow-input').value || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    if (!rawLines.length) { loginAllowMessage('請輸入電郵名單。', true); return; }
+    const entries = [];
+    const invalid = [];
+    for (const line of rawLines) {
+      const parsed = parseLoginAllowLine(line);
+      if (!parsed || !isValidSchoolEmail(parsed.email)) { invalid.push(line); continue; }
+      entries.push({ ...parsed, createdAt: Date.now() });
+    }
+    if (invalid.length) {
+      loginAllowMessage('只接受 @fss.edu.hk 電郵；無效行：' + invalid.join(' | '), true);
+      return;
+    }
+    const list = loadLoginAllowlist();
+    let added = 0, updated = 0;
+    for (const e of entries) {
+      const i = list.findIndex(x => x.email === e.email);
+      if (i >= 0) {
+        list[i] = { ...list[i], class: e.class || list[i].class, zhName: e.zhName || list[i].zhName, enName: e.enName || list[i].enName };
+        updated += 1;
+      } else {
+        list.push(e); added += 1;
+      }
+    }
+    saveLoginAllowlist(list);
+    $('login-allow-input').value = '';
+    renderLoginAllowlistUI();
+    loginAllowMessage(`已加入 ${added} 個、更新 ${updated} 個可登入電郵。`, false);
   }
 
   // ---------- live sheet / init ----------
