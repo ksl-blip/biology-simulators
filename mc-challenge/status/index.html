@@ -82,8 +82,8 @@
       <h2>目前狀態</h2>
       <div class="metrics">
         <div class="metric"><strong>5,166</strong><span>題庫題目（中英）</span></div>
-        <div class="metric"><strong>1,778 / 1,789</strong><span>有圖題已附圖（99.4%）</span></div>
-        <div class="metric"><strong>11</strong><span>圖片待補</span></div>
+        <div class="metric"><strong>1,789 / 1,789</strong><span>有圖題已附圖（100%）</span></div>
+        <div class="metric"><strong>0</strong><span>圖片待補</span></div>
         <div class="metric"><strong>32</strong><span>解題樣本（其餘待補）</span></div>
       </div>
       <table class="tight" style="margin-top:12px">
@@ -105,9 +105,9 @@
         <li><span class="dot done">✓</span><div><strong>Google Sheet 即時同步</strong>：上載題庫並轉做原生 Google Sheet，App 以 gviz JSONP 即時讀取；失效時用內建 <code>data.js</code> 備援。</div></li>
         <li><span class="dot done">✓</span><div><strong>圖片批次抽取</strong>：把來源文件轉 PDF，渲染頁面並自動裁切圖形區域（保留文字方塊標籤）；以 WebP 儲存。</div></li>
         <li><span class="dot done">✓</span><div><strong>圖片 QA／完整性清理</strong>：移除全白、碎片、比例異常、文字表格誤判圖片；保留可用圖片。</div></li>
-        <li><span class="dot done">✓</span><div><strong>圖片補回</strong>：用同頁上方圖形、上一頁群組圖、全題圖片區塊及向量圖群組等備用方法，兩輪共補回 198 題；現時 1,778／1,789（99.4%）。</div></li>
+        <li><span class="dot done">✓</span><div><strong>圖片補回</strong>：用同頁上方圖形、上一頁／下一頁群組圖、全題圖片區塊、向量圖群組及針對性裁切，三輪共補回 209 題；現時 1,789／1,789（100%）。</div></li>
         <li><span class="dot done">✓</span><div><strong>自選課題模式</strong>：模擬卷改以章號（第 1–43 章）分課題，選單顯示課題名及題數；少於 36 題時用該課全部題目。</div></li>
-        <li><span class="dot todo">…</span><div><strong>待辦</strong>：補回餘下 11 題圖片；補齊 5,166 題解題；跨裝置 Google 登入／老師後台。</div></li>
+        <li><span class="dot todo">…</span><div><strong>待辦</strong>：補齊 5,166 題解題；跨裝置 Google 登入／老師後台；人手抽查少量自動裁切圖片。</div></li>
       </ul>
     </section>
 
@@ -117,42 +117,34 @@
         <table class="tight">
           <thead><tr><th>冊</th><th class="num">已有／總數</th><th style="width:38%">覆蓋率</th></tr></thead>
           <tbody>
-            <tr><td>1A</td><td class="num">275 / 283</td><td><div class="bar"><i style="width:97.2%"></i></div></td></tr>
-            <tr><td>1B</td><td class="num">212 / 214</td><td><div class="bar"><i style="width:99.1%"></i></div></td></tr>
+            <tr><td>1A</td><td class="num">283 / 283</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
+            <tr><td>1B</td><td class="num">214 / 214</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
             <tr><td>2A</td><td class="num">396 / 396</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
             <tr><td>2B</td><td class="num">247 / 247</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
             <tr><td>2C</td><td class="num">266 / 266</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
             <tr><td>3</td><td class="num">58 / 58</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
-            <tr><td>4</td><td class="num">205 / 206</td><td><div class="bar"><i style="width:99.5%"></i></div></td></tr>
+            <tr><td>4</td><td class="num">206 / 206</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
             <tr><td>5</td><td class="num">43 / 43</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
             <tr><td>6</td><td class="num">18 / 18</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
             <tr><td>7</td><td class="num">8 / 8</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
             <tr><td>8</td><td class="num">50 / 50</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
           </tbody>
         </table>
-        <p class="muted">中文：859／863（99.5%）· 英文：919／926（99.2%）</p>
+        <p class="muted">中文：863／863（100%）· 英文：926／926（100%）</p>
       </section>
 
       <section class="card">
-        <h2>11 題缺失原因</h2>
-        <table class="tight">
-          <thead><tr><th>原因</th><th class="num">題數</th></tr></thead>
-          <tbody>
-            <tr><td>找不到圖形</td><td class="num">4</td></tr>
-            <tr><td>裁切範圍過小</td><td class="num">2</td></tr>
-            <tr><td>QA 移除（比例／碎片）</td><td class="num">4</td></tr>
-            <tr><td>找不到題目 ID</td><td class="num">1</td></tr>
-          </tbody>
-        </table>
-        <p class="muted">完整逐題清單：<a href="../artifacts/Aristo_MC_images_missing.csv">Aristo_MC_images_missing.csv</a></p>
+        <h2>圖片完整性</h2>
+        <p><span class="pill good">✓ 100% 完成</span></p>
+        <p class="muted">所有 1,789 題有圖題已附圖，缺失 0 題；最後 11 題以針對性裁切補齊（反應式、棒形圖、照片、窄圖）。缺失清單 <a href="../artifacts/Aristo_MC_images_missing.csv">Aristo_MC_images_missing.csv</a> 現時只有表頭。</p>
       </section>
     </div>
 
     <section class="card">
       <h2>產物下載</h2>
       <div class="list">
-        <div>📄 <a href="../artifacts/Aristo_MC_images_missing.csv">Aristo_MC_images_missing.csv</a> — 11 題缺失圖片清單（語言、題目ID、狀態、冊、章節、題幹）</div>
-        <div>🗂️ <a href="../artifacts/image_manifest_ok.json">image_manifest_ok.json</a> — 1,778 張已附圖圖片清單（題目ID、語言、檔名、尺寸）</div>
+        <div>📄 <a href="../artifacts/Aristo_MC_images_missing.csv">Aristo_MC_images_missing.csv</a> — 缺失圖片清單（現時 0 題）</div>
+        <div>🗂️ <a href="../artifacts/image_manifest_ok.json">image_manifest_ok.json</a> — 1,789 張已附圖圖片清單（題目ID、語言、檔名、尺寸）</div>
         <div>📊 <a href="../artifacts/coverage.json">coverage.json</a> — 覆蓋率統計報告（按語言／冊／缺失原因）</div>
         <div>📝 <a href="../artifacts/workflow.md">workflow.md</a> — 圖片抽取、QA、上線流程紀錄</div>
         <div>📚 <a href="https://docs.google.com/spreadsheets/d/1fErWvEl7emfNQZ-ov77qMI32xkW-W-xQZCmI1mgEGVw/edit" target="_blank" rel="redirect">Google Sheet「Aristo_MC_game_qbank」</a> — 可直接編輯題庫（「遊戲題庫」分頁）</div>
@@ -161,7 +153,7 @@
 
     <section class="card">
       <h2>近期更新紀錄</h2>
-      <div class="log-item"><span class="log-date">2026-12-24</span> · 合併 #36 圖片完整性清理、#37 自選課題模式、#38 補回 97 題圖片；第二輪向量圖／鄰頁補回 101 題（共 1,778／1,789）</div>
+      <div class="log-item"><span class="log-date">2026-12-24</span> · 合併 #36 圖片完整性清理、#37 自選課題模式、#38 補回 97 題；第二輪向量圖／鄰頁補回 101 題；最後 11 題針對性裁切後達成 1,789／1,789（100%）</div>
       <div class="log-item"><span class="log-date">2026-12-21</span> · 合併 #31–#35：v2/v3 功能、Google Sheet 即時同步、批次圖片、QA 清理</div>
       <div class="log-item"><span class="log-date">2026-12-19～20</span> · 完成 Aristo 5,166 題題庫及本地 MC Challenge v1</div>
     </section>
