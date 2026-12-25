@@ -1,22 +1,4 @@
 ﻿lang,qid,status,book,ch,chapter,stem,src
-EN,BCEMA0040000091,no-graphic,1A,4,第4章 物質穿越細胞膜的活動,"In the lungs, oxygen diffuses from the air sacs into the surrounding blood capillaries down the concentration gradient.
-Which of the following graphs correctly shows the effect of increasing oxygen concentration in the air sacs on the rate of diffusion? (Asumming that the oxygen concentration in the surrounding blood capillaries remains constant)
-[圖片]",extracted/1A/EN/2021_BIO_Ch04_MC_e.docx
-EN,BCEMA0050000047,no-graphic,1A,5,第5章 新陳代謝與酶,Which arrow represents the decrease in activation energy between the uncatalysed and catalysed reactions?,extracted/1A/EN/BIO_Ch05_MC_e.doc
-EN,BCEMA0080000066,too-small,1B,8,第8章 人體的氣體交換,"Another jar, jar 3, is added to the experimental set-up. It contains exhaled air from an athlete who has just finished a 400-m race. Which of the following correctly states the expected observation and explanation?",extracted/1B/EN/BIO_Ch08_MC_e.doc
-EN,BCEMA0220000077,no-graphic,2C,22,第22章 呼吸作用,"The table below shows the results of the investigation.
-What is the average rate of gas production by the yeast?",extracted/2C/EN/2024_BIO_Ch22_MC_e.docx
-EN,BCEMA0260000083,qa-removed-crop,4,26,第26章 基礎遺傳學,"[圖片]
-Let B represent the allele for normal colour vision and b represent the allele for red-green colour blindness. Which are the possible genotypes of individuals 2 and 3?",extracted/4/EN/BIO_Ch26_MC_e.doc
-EN,BCEMA0280000028,qa-removed-crop,4,28,第28章 生物工程,"The diagram below shows two variations of chromosome 1. One of them has a specific restriction site for restriction enzyme X.
-[圖片]
-A sample of chromosome 1 is extracted from a heterozygous person and treated with restriction enzyme X. Which of the diagrams below shows the bands on the gel slab after gel electrophoresis?
-[圖片]",extracted/4/EN/2021_BIO_Ch28_MC_e.docx
-EN,BCEMA0300000039,qa-removed-text-drawing,4,30,第30章 生命的起源與進化的證據,"Which of the following is/are evidence that species P may have evolved from species Q?
-(1)	Both species lived in the same habitat
-(2)	Fossils showing that species P and Q have many features in common
-(3)	Species P is more complex in structure than species Q",extracted/4/EN/2021_BIO_Ch30_MC_e.docx
-EN,BCEMA0310000047,qa-removed-text-drawing,4,31,第31章 進化的機制與物種形成,Which of the following evidence can support whether or not populations Q and R belong to the same species?,extracted/4/EN/2021_BIO_Ch31_MC_e.docx
 EN,BCEMB0010000005,no-graphic,1A,1,第1章 生物學入門,"The diagram below shows the appearance of a seedling at the beginning of an investigation and two days later.
 [圖片]
 Which characteristic(s) of organisms is/are demonstrated in this investigation?
@@ -29,278 +11,32 @@ Which of the following is/are the correct control set-up(s) in this investigatio
 (1)	5 cm3 of sucrose solution + 2 cm3 of distilled water
 (2)	5 cm3 of sucrose solution + 1 cm3 of invertase solution + 1 cm3 of distilled water
 (3)	5 cm3 of sucrose solution + 1 cm3 of invertase solution + 1 cm3 of zinc(II) nitrate solution",extracted/1A/EN/BIO_Ch01_MC_e.doc
-EN,BCEMB0040000054,integrity-removed-fragment,1A,4,第4章 物質穿越細胞膜的活動,The diffusion of oxygen through the epithelial cell is likely to be achieved via,extracted/1A/EN/BIO_Ch04_MC_e.doc
-EN,BCEMB0040000063,qa-removed-text-drawing,1A,4,第4章 物質穿越細胞膜的活動,This experiment was performed to illustrate,extracted/1A/EN/BIO_Ch04_MC_e.doc
-EN,BCEMB0050000045,integrity-removed-blank,1A,5,第5章 新陳代謝與酶,"If lipase was used instead of amylase, which tube would contain acidic contents after 30 minutes?",extracted/1A/EN/BIO_Ch05_MC_e.doc
 EN,BCEMB0050000076,qa-removed-crop,1A,5,第5章 新陳代謝與酶,"[圖片]
 Which of the descriptions below correctly describes the reaction?",extracted/1A/EN/2021_BIO_Ch05_MC_e.docx
 EN,BCEMB0050000077,qa-removed-crop,1A,5,第5章 新陳代謝與酶,What is the purpose of the enzyme in the reaction?,extracted/1A/EN/2021_BIO_Ch05_MC_e.docx
 EN,BCEMB0060000031,no-graphic,1B,6,第6章 食物與人類,"The following graph shows the energy content of some common foods.
 [圖片]
 Which of the following food is suitable for a vegetarian and has the greatest energy content?",extracted/1B/EN/BIO_Ch06_MC_e.doc
-EN,BCEMB0070000009,no-graphic,1B,7,第7章 人的營養,"The diagram below shows a tooth taken from an adult.
-[圖片]
-Which of the following combinations about the type of tooth shown and explanation is correct?",extracted/1B/EN/BIO_Ch07_MC_e.doc
-EN,BCEMB0120000084,no-graphic,2A,12,第12章 細胞週期與細胞分裂,"This type of cell division takes place in
-(1)	the liver.
-(2)	the bone marrow.
-(3)	the epidermis of skin.",extracted/2A/EN/BIO_Ch12_MC_e.doc
-EN,BCEMB0180000054,too-small,2B,18,第18章 人體的運動,"The diagram below shows the bones and muscles in a human leg.
-[圖片]
-What will happen when muscle X contracts?",extracted/2B/EN/BIO_Ch18_MC_e.doc
-EN,BCEMB0180000059,integrity-removed-blank,2B,18,第18章 人體的運動,Which of the following correctly describes structure Y?,extracted/2B/EN/BIO_Ch18_MC_e.doc
-EN,BCEMB0180000067,qa-removed-text-drawing,2B,18,第18章 人體的運動,"Which of the following stimulate the muscle to contract?
-(1)	tapping on structure X
-(2)	giving the motor nerve an electric shock
-(3)	giving the muscle surface an electric shock",extracted/2B/EN/2021_BIO_Ch18_MC_e.docx
-EN,BCEMB0190000032,no-graphic,2B,19,第19章 體內平衡,"[圖片]
-Which patients suffer from diabetes mellitus?",extracted/2B/EN/BIO_Ch19_MC_e.doc
-EN,BCEMB0190000033,no-graphic,2B,19,第19章 體內平衡,"Which of the following might be the probable reason(s) that lead(s) to the low blood glucose level in patient D?
-(1)	fasting
-(2)	no response of body cells to glucagon
-(3)	over-secretion of insulin by the pancreas",extracted/2B/EN/BIO_Ch19_MC_e.doc
-EN,BCEMB0190000034,no-graphic,2B,19,第19章 體內平衡,What causes the drop in the blood glucose level in patient B?,extracted/2B/EN/BIO_Ch19_MC_e.doc
-EN,BCEMB0200200051,qa-removed-text-drawing,2C,20,第20章 生態系,Which of the following is the ecological relationship between tadpoles and water fleas as shown in the food web above?,extracted/2C/EN/BIO_Ch20_MC_e.doc
-EN,BCEMB0200300028,integrity-removed-fragment,2C,20,第20章 生態系,"The following figure shows a pyramid of numbers of a habitat.
-[圖片]
-Which of the following food chains would be best represented by this pyramid of numbers?",extracted/2C/EN/BIO_Ch20_MC_e.doc
-EN,BCEMB0200300033,no-graphic,2C,20,第20章 生態系,"Which of the following pyramids of numbers best represents the food chain above?
-[圖片]",extracted/2C/EN/BIO_Ch20_MC_e.doc
-EN,BCEMB0200300034,no-graphic,2C,20,第20章 生態系,"Which of the following pyramids of biomass best represents the food chain above?
-[圖片]",extracted/2C/EN/BIO_Ch20_MC_e.doc
-EN,BCEMB0200300052,qa-removed-text-drawing,2C,20,第20章 生態系,"Based on their diet, tadpoles can be classified as",extracted/2C/EN/BIO_Ch20_MC_e.doc
-EN,BCEMB0200300085,integrity-removed-fragment,2C,20,第20章 生態系,"The diagram shows the pyramid of numbers of a food chain.
-[圖片]
-At which trophic level is the individual most likely to have the largest body size?",extracted/2C/EN/2022_BIO_Ch20_MC_e.docx
-EN,BCEMB0200500055,qa-removed-text-drawing,2C,20,第20章 生態系,Which of the processes in the diagram involve bacteria?,extracted/2C/EN/BIO_Ch20_MC_e.doc
-EN,BCEMB0210000040,qa-removed-text-drawing,2C,21,第21章 光合作用,Which of the following are the possible identities of substances R and S?,extracted/2C/EN/BIO_Ch21_MC_e.doc
-EN,BCEMB0230500049,qa-removed-text-drawing,3,23,第23章 個人健康與傳染病,The bacteria grown on the agar plate are most probably resistant to,extracted/3/EN/2021_BIO_Ch23_MC_e.docx
-EN,BCEMB0250000045,no-graphic,3,25,第25章 身體的防禦機制,"[圖片]
-What can X be?
-(1)	vaccine
-(2)	antibodies
-(3)	pathogens",extracted/3/EN/BIO_Ch25_MC_e.doc
-EN,BCEMB0260000005,qa-removed-text-drawing,4,26,第26章 基礎遺傳學,What are the probable genotypes of individuals 6 and 7?,extracted/4/EN/BIO_Ch26_MC_e.doc
-EN,BCEMB0260000006,qa-removed-text-drawing,4,26,第26章 基礎遺傳學,"If individuals 8 and 9 are twins, which of the following conclusions can be drawn?
-(1)	They must look alike.
-(2)	They developed from different fertilized eggs.
-(3)	They have the same DNA fingerprint.",extracted/4/EN/BIO_Ch26_MC_e.doc
-EN,BCEMB0260000063,qa-removed-text-drawing,4,26,第26章 基礎遺傳學,"If individuals 3 and 4 are going to have a next child, what is the probability of this child having free earlobes?",extracted/4/EN/BIO_Ch26_MC_e.doc
-EN,BCEMB0260000078,qa-removed-crop,4,26,第26章 基礎遺傳學,"The pedigree below shows the inheritance of red-green colour blindness in a family.
-[圖片]
-Which of the following can be concluded from the pedigree?
-(1)	Individual 1 has two alleles for red-green colour blindness.
-(2)	Individual 2 is a carrier.
-(3)	Individual 3 is a carrier.",extracted/4/EN/BIO_Ch26_MC_e.doc
-EN,BCEMB0260000084,qa-removed-crop,4,26,第26章 基礎遺傳學,What is the probability of the couple’s next son being red-green colour-blind?,extracted/4/EN/BIO_Ch26_MC_e.doc
-EN,BCEMB0270000022,no-graphic,4,27,第27章 分子遺傳學,Which of the following shows the base sequence of the mRNA transcribed from the DNA sequence shown above?,extracted/4/EN/BIO_Ch27_MC_e.doc
-EN,BCEMB0270000023,no-graphic,4,27,第27章 分子遺傳學,Which of following statements best describes what the polypeptide chain would be like if the 90th triplet code is ATC and the 91st triplet code is CTT on the DNA template strand?,extracted/4/EN/BIO_Ch27_MC_e.doc
-EN,BCEMB0270000028,no-graphic,4,27,第27章 分子遺傳學,"The table below which shows the 64 mRNA codons and the amino acids or signals they specify.
-Which of the following is the sequence of amino acids coded for by the mutant gene shown above?",extracted/4/EN/BIO_Ch27_MC_e.doc
 EN,BCEMB0290000001,id-not-found,4,29,第29章 生物多樣性,"The photographs below show two animals, X and Y.
 Which of the following statements about animals X and Y is/are correct?
 (1)	Both are vertebrates.
 (2)	Both have lungs for gas exchange.
 (3)	Both are ectotherms.",extracted/4/EN/BIO_Ch29_MC_e.doc
-EN,BCEMB0290000069,no-graphic,4,29,第29章 生物多樣性,"The photograph below shows a type of aquatic organisms.
-[圖片]
-[Photo source: Andrei Savitsky / CC-BY-4.0]
-Which of the following statements about these aquatic organisms is/are correct?
-(1)	They can carry out photosynthesis.
-(2)	They are eukaryotic.
-(3)	They belong to the kingdom Plantae.",extracted/4/EN/BIO_Ch29_MC_e.doc
-EN,BCEMB0300000028,qa-removed-crop,4,30,第30章 生命的起源與進化的證據,"Haemoglobin is a protein found in most vertebrates. The amino acid sequences of haemoglobin in three species of mammals were analysed and compared. The following table shows the similarity in the amino acid sequences of haemoglobin among the three species:
-Assuming that the three species of mammals arose from a common ancestor, which of the following best represents the possible evolutionary relationships among the three species?",extracted/4/EN/BIO_Ch30_MC_e.doc
-EN,BCEMB0300000035,qa-removed-crop,4,30,第30章 生命的起源與進化的證據,"[圖片]
-Which of the following combinations correctly identifies X, Y and Z?",extracted/4/EN/2021_BIO_Ch30_MC_e.docx
-EN,BCEMB0300000036,qa-removed-crop,4,30,第30章 生命的起源與進化的證據,"The timeline above is constructed based on evidence from the fossil record. Which of the following can be deduced from the timeline?
-(1)	All organisms may have evolved from a common ancestor.
-(2)	Simple organisms gradually evolved and became more complex.
-(3)	Amphibians have shorter lifespan than fish.",extracted/4/EN/2021_BIO_Ch30_MC_e.docx
-EN,BCEMB0300000042,no-graphic,4,30,第30章 生命的起源與進化的證據,"Three species, P, Q and R, are evolved from a common ancestor. Species Q is more closely related to R than with P. Which of the following diagrams best represents the evolutionary tree of these three species?",extracted/4/EN/2021_BIO_Ch30_MC_e.docx
-EN,BCEMB0300000044,qa-removed-text-drawing,4,30,第30章 生命的起源與進化的證據,"Which of the following statements about camels is/are correct?
-(1)	Camels are more closely related to horses than with pigs.
-(2)	Camels exists earlier on Earth than horses.
-(3)	Camels share a more recent ancestor with pigs than with horses.",extracted/4/EN/2021_BIO_Ch30_MC_e.docx
-EN,BCEMB0300000045,qa-removed-text-drawing,4,30,第30章 生命的起源與進化的證據,"Which of the following conclusions can be drawn based on the evolutionary tree?
-(1)	Whales are most closely related to hippos.
-(2)	Ruminants are the ancestors of whales and hippos.
-(3)	Hippos have existed the longest time on Earth.",extracted/4/EN/2021_BIO_Ch30_MC_e.docx
-EN,BCEMB0360000011,qa-removed-crop,6,36,第36章 人類對環境的影響,"[圖片]
-The table below shows the results:
-Which of the following organisms is most likely the large fish?",extracted/6/EN/2021_BIO_Ch36_MC_e.docx
-EN,BCEMB0410000021,qa-removed-crop,8,41,第41章 現代生物工程的技術,"[圖片]
-What enzyme is involved in step 1?",extracted/8/EN/2021_BIO_Ch41_MC_e.docx
-EN,BCEMB0410000022,qa-removed-crop,8,41,第41章 現代生物工程的技術,Why is the gel immersed in an alkaline solution in step 3?,extracted/8/EN/2021_BIO_Ch41_MC_e.docx
-EN,BCEMB0410000023,qa-removed-crop,8,41,第41章 現代生物工程的技術,"Which of the following are the purposes of the radioactive DNA probes in step 4?
-(1)	To work out the size of the DNA fragments.
-(2)	To expose the X-ray film in the next step.
-(3)	To bind to complementary sequences on the gel.",extracted/8/EN/2021_BIO_Ch41_MC_e.docx
-EN,BCEMB0430000020,qa-removed-crop,8,43,第43章 生物倫理學,"The following are comments of three patients who have participated in some clinical trials.
-[圖片]
-Which patients’ comments show that they did not give informed consent?
-(1)	Patient 1
-(2)	Patient 2
-(3)	Patient 3",extracted/8/EN/2021_BIO_Ch43_MC_e.docx
-EN,BCEMB0430000022,too-small,8,43,第43章 生物倫理學,"The following graph shows the concerns of people related to gene therapy.
-[圖片]
-Compared with the medical staff, what types of issues is the general public more concerned about?
-(1)	Social issues
-(2)	Health issues
-(3)	Ethical issues",extracted/8/EN/2021_BIO_Ch43_MC_e.docx
-EN,BCEMB0430000026,too-small,8,43,第43章 生物倫理學,"Some countries follow the Embryo Protection Act. It states that:
-[圖片]
-What implications does this have on stem cell research?
-(1)	No stem cell research is allowed.
-(2)	No embryos should be created for stem cell research.
-(3)	Leftover embryos from IVF may be used in stem cell research.",extracted/8/EN/2021_BIO_Ch43_MC_e.docx
-EN,BCEMC0020000029,too-small,1A,2,第2章 生命分子,"The following equation shows the process of photosynthesis in green plants.
-[圖片]
-Which role(s) does water play in the above process?
-(1)	as a reactant
-(2)	as a reaction medium
-(3)	as a cooling agent",extracted/1A/EN/BIO_Ch02_MC_e.doc
 EN,BCEMC0050000025,no-graphic,1A,5,第5章 新陳代謝與酶,"The graph below shows the activity of an enzyme at different temperatures.
 [圖片]
 Which of the following statements correctly describe(s) the graph?
 (1)	The enzyme is inactive at 0 ºC.
 (2)	The enzyme works best at 50 ºC.
 (3)	The enzyme is inactive at 60 ºC.",extracted/1A/EN/BIO_Ch05_MC_e.doc
-EN,BCEMC0210000042,too-small,2C,21,第21章 光合作用,"The following flowchart shows the different stages in the synthesis of proteins in plants.
-[圖片]
-Which of the following stages require(s) nitrate ions?",extracted/2C/EN/BIO_Ch21_MC_e.doc
-EN,BCEMC0300000023,no-graphic,4,30,第30章 生命的起源與進化的證據,Which of the following diagrams best represents the evolutionary tree of the four species?,extracted/4/EN/BIO_Ch30_MC_e.doc
-EN,BCEMC0360000012,qa-removed-crop,6,36,第36章 人類對環境的影響,"Which of the following are properties of a pollutant that make it liable to bioaccumulation?
-(1)	It is stable.
-(2)	It has a high water solubility.
-(3)	It cannot be metabolized easily.",extracted/6/EN/2021_BIO_Ch36_MC_e.docx
-ZH,BCCMA0040000008,qa-removed-text-drawing,1A,4,第4章 物質穿越細胞膜的活動,"下圖顯示用於探究滲透的裝置。
-[圖片]
-以下哪個組合正確顯示探究中所用的溶液以及結果？",extracted/1A/ZH/BIO_Ch04_MC_c.doc
-ZH,BCCMA0080000074,no-graphic,1B,8,第8章 人體的氣體交換,構造 Z 的開口面向構造 X，作用是,extracted/1B/ZH/BIO_Ch08_MC_c.doc
-ZH,BCCMA0090000080,integrity-removed-fragment,1B,9,第9章 人體內物質的轉運,以下哪項是體內血液流動的正確途徑？,extracted/1B/ZH/BIO_Ch09_MC_c.doc
-ZH,BCCMA0310000047,qa-removed-text-drawing,4,31,第31章 進化的機制與物種形成,以下哪項證據可支持種群 Q 和 R 是否屬於同一個物種？,extracted/4/ZH/2021_BIO_Ch31_MC_c.docx
 ZH,BCCMB0010000036,too-small,1A,1,第1章 生物學入門,"志豪進行一項探究以找出鋅（II）離子如何影響轉化酶（一種能催化蔗糖分解成葡萄糖和果糖的酶）的作用。他在試管中加入以下的溶液以預備實驗裝置：
 [圖片]
 以下哪（些）是這項探究正確的對照裝置？
 (1)	5 cm3 蔗糖溶液 + 2 cm3 蒸餾水
 (2)	5 cm3 蔗糖溶液 + 1 cm3 轉化酶溶液 + 1 cm3 蒸餾水
 (3)	5 cm3 蔗糖溶液 + 1 cm3 轉化酶溶液 + 1 cm3 硝酸鋅（II）溶液",extracted/1A/ZH/BIO_Ch01_MC_c.doc
-ZH,BCCMB0040000062,qa-removed-text-drawing,1A,4,第4章 物質穿越細胞膜的活動,"[圖片]
-以下哪組實驗裝置顯示四小時後的結果？",extracted/1A/ZH/BIO_Ch04_MC_c.doc
-ZH,BCCMB0040000063,too-small,1A,4,第4章 物質穿越細胞膜的活動,這個實驗是用來顯示,extracted/1A/ZH/BIO_Ch04_MC_c.doc
-ZH,BCCMB0040000064,too-small,1A,4,第4章 物質穿越細胞膜的活動,"如果用煮熟了的馬鈴薯代替新鮮馬鈴薯，結果會怎樣？
-(1)	馬鈴薯凹處內的蔗糖溶液會擴散出來。
-(2)	蒸餾水會流入馬鈴薯凹處。
-(3)	馬鈴薯凹處內的液面會下降。",extracted/1A/ZH/BIO_Ch04_MC_c.doc
-ZH,BCCMB0050000043,qa-removed-crop,1A,5,第5章 新陳代謝與酶,"[圖片]
-以下哪項是實驗中受探究的因素？",extracted/1A/ZH/BIO_Ch05_MC_c.doc
-ZH,BCCMB0050000044,qa-removed-crop,1A,5,第5章 新陳代謝與酶,從此實驗可得出哪項結論？,extracted/1A/ZH/BIO_Ch05_MC_c.doc
-ZH,BCCMB0050000045,qa-removed-crop,1A,5,第5章 新陳代謝與酶,假如採用脂肪酶取代澱粉酶進行實驗，30分鐘後哪支試管的內含物呈酸性？,extracted/1A/ZH/BIO_Ch05_MC_c.doc
 ZH,BCCMB0050000076,qa-removed-crop,1A,5,第5章 新陳代謝與酶,"[圖片]
 以下哪項正確描述以上反應？",extracted/1A/ZH/2021_BIO_Ch05_MC_c.docx
 ZH,BCCMB0050000077,qa-removed-crop,1A,5,第5章 新陳代謝與酶,在反應中，酶的作用是甚麼？,extracted/1A/ZH/2021_BIO_Ch05_MC_c.docx
 ZH,BCCMB0060000031,no-graphic,1B,6,第6章 食物與人類,"以下棒形圖顯示一些常見食品的能量值。
 [圖片]
 以下哪種食物適合素食者，而且能量值最高？",extracted/1B/ZH/BIO_Ch06_MC_c.doc
-ZH,BCCMB0070000009,no-graphic,1B,7,第7章 人的營養,"下圖顯示成人的一顆牙齒。
-[圖片]
-以下哪項關於牙齒種類及其解釋的組合是正確的？",extracted/1B/ZH/BIO_Ch07_MC_c.doc
-ZH,BCCMB0160000054,qa-removed-text-drawing,2B,16,第16章 刺激、感受器與反應,"下圖顯示一個實驗裝置，用以研究光對胚芽鞘生長的影響。
-[圖片]
-哪條／些胚芽鞘會彎向光源？",extracted/2B/ZH/BIO_Ch16_MC_c.doc
-ZH,BCCMB0160000060,qa-removed-text-drawing,2B,16,第16章 刺激、感受器與反應,"下圖顯示用不同方法處理的胚芽鞘。
-[圖片]
-哪兩條胚芽鞘可以用來測試「生長素是胚芽鞘內促進生長的物質」這項假說？",extracted/2B/ZH/BIO_Ch16_MC_c.doc
-ZH,BCCMB0180000054,too-small,2B,18,第18章 人體的運動,"下圖顯示人腿部的骨和肌肉。
-[圖片]
-當肌肉 X 收縮時，",extracted/2B/ZH/BIO_Ch18_MC_c.doc
-ZH,BCCMB0180000059,integrity-removed-blank,2B,18,第18章 人體的運動,以下哪項關於構造 Y 的敘述是正確的？,extracted/2B/ZH/BIO_Ch18_MC_c.doc
-ZH,BCCMB0190000032,qa-removed-crop,2B,19,第19章 體內平衡,"[圖片]
-哪一位病人患有糖尿病？",extracted/2B/ZH/BIO_Ch19_MC_c.doc
-ZH,BCCMB0190000033,qa-removed-crop,2B,19,第19章 體內平衡,"以下哪項／些是導致病人 D 血糖過低的可能原因？
-(1)	禁食
-(2)	病人的體細胞對胰高血糖素沒有反應
-(3)	病人的胰分泌過多的胰島素",extracted/2B/ZH/BIO_Ch19_MC_c.doc
-ZH,BCCMB0190000034,qa-removed-crop,2B,19,第19章 體內平衡,病人 B 的血糖水平下降是由於,extracted/2B/ZH/BIO_Ch19_MC_c.doc
-ZH,BCCMB0200200051,qa-removed-text-drawing,2C,20,第20章 生態系,以下哪項是上述食物網中蝌蚪和水蚤的相互關係？,extracted/2C/ZH/BIO_Ch20_MC_c.doc
-ZH,BCCMB0200300028,integrity-removed-fragment,2C,20,第20章 生態系,"下圖顯示某個生境的數量錐體。
-[圖片]
-這個數量錐體能最適當地代表以下哪條食物鏈？",extracted/2C/ZH/BIO_Ch20_MC_c.doc
-ZH,BCCMB0200300033,no-graphic,2C,20,第20章 生態系,"以下哪個數量錐體準確表示以上食物鏈的情況？
-[圖片]",extracted/2C/ZH/BIO_Ch20_MC_c.doc
-ZH,BCCMB0200300034,no-graphic,2C,20,第20章 生態系,"以下哪個生物量錐體準確表示以上食物鏈的情況？
-[圖片]",extracted/2C/ZH/BIO_Ch20_MC_c.doc
-ZH,BCCMB0200300052,qa-removed-text-drawing,2C,20,第20章 生態系,根據蝌蚪所攝食的食物，蝌蚪屬於,extracted/2C/ZH/BIO_Ch20_MC_c.doc
-ZH,BCCMB0200300085,integrity-removed-fragment,2C,20,第20章 生態系,"下圖顯示一條食物鏈的數量錐體。
-[圖片]
-哪個營養級的生物的體積最大？",extracted/2C/ZH/2022_BIO_Ch20_MC_c.docx
-ZH,BCCMB0200500004,qa-removed-text-drawing,2C,20,第20章 生態系,過程 2 和 3 分別涉及以下哪些微生物？,extracted/2C/ZH/BIO_Ch20_MC_c.doc
-ZH,BCCMB0200500055,qa-removed-text-drawing,2C,20,第20章 生態系,圖中哪些過程涉及細菌？,extracted/2C/ZH/BIO_Ch20_MC_c.doc
-ZH,BCCMB0270000029,no-graphic,4,27,第27章 分子遺傳學,"指引：參考以下照片，解答以下兩題。照片顯示某人 K 的核型，K 具有一種遺傳異常情況。
-[圖片]
-以下哪些敘述是正確的？
-(1)	K 所有的體細胞都有 47 條染色體。
-(2)	K 是女性。
-(3)	K 的所有子女都會出現這種異常情況。",extracted/4/ZH/BIO_Ch27_MC_c.doc
-ZH,BCCMB0290000069,no-graphic,4,29,第29章 生物多樣性,"以下照片顯示一種水生生物。
-[圖片]
-[照片來源：Andrei Savitsky / CC-BY-4.0]
-以下哪項／些關於這些水生生物的敘述是正確的？
-(1)	牠們能進行光合作用。
-(2)	牠們是真核生物。
-(3)	牠們屬於植物界。",extracted/4/ZH/BIO_Ch29_MC_c.doc
-ZH,BCCMB0300000028,qa-removed-crop,4,30,第30章 生命的起源與進化的證據,"血紅蛋白是於大部分脊椎動物體內都找到的一種蛋白質。科學家將三個哺乳動物物種的血紅蛋白的氨基酸序列加以分析和比對，下表顯示這三個物種之間血紅蛋白氨基酸序列的相似度：
-假設這三個物種源自一名共同祖先，以下哪幅圖最能顯示這三個物種之間可能的進化關係？",extracted/4/ZH/BIO_Ch30_MC_c.doc
-ZH,BCCMB0300000035,qa-removed-crop,4,30,第30章 生命的起源與進化的證據,"[圖片]
-以下哪個組合正確辨認 X、Y 和 Z？",extracted/4/ZH/2021_BIO_Ch30_MC_c.docx
-ZH,BCCMB0300000036,qa-removed-crop,4,30,第30章 生命的起源與進化的證據,"上述的時間線是建基於化石紀錄。根據此時間線可得出以下哪項／些推論？
-(1)	所有生物可能是由一個共同祖先進化而成的。
-(2)	簡單的生物逐漸進化為複雜的生物。
-(3)	兩棲動物的壽命比魚短。",extracted/4/ZH/2021_BIO_Ch30_MC_c.docx
-ZH,BCCMB0300000042,no-graphic,4,30,第30章 生命的起源與進化的證據,"P、Q 和 R 三種生物進化自一個共同祖先。與 P 相比，Q 和 R 的關係較密切。
-以下哪幅圖最能表示這三種生物的進化關係？",extracted/4/ZH/2021_BIO_Ch30_MC_c.docx
-ZH,BCCMB0300000044,qa-removed-text-drawing,4,30,第30章 生命的起源與進化的證據,"以下哪項／些關於駱駝的敍述是正確的？
-(1)	駱駝與馬的關係比與豬的更密切。
-(2)	駱駝比馬更早出現在地球上。
-(3)	與馬相比，駱駝和豬源自一個更近期的祖先。",extracted/4/ZH/2021_BIO_Ch30_MC_c.docx
-ZH,BCCMB0300000045,qa-removed-text-drawing,4,30,第30章 生命的起源與進化的證據,"根據進化樹可得出甚麼結論？
-(1)	鯨與河馬的進化關係最密切。
-(2)	反芻動物是鯨和河馬的祖先。
-(3)	河馬在地球上生活的時間最長。",extracted/4/ZH/2021_BIO_Ch30_MC_c.docx
-ZH,BCCMB0360000011,too-small,6,36,第36章 人類對環境的影響,"[圖片]
-下表顯示結果：
-以下哪種生物最有可能是大魚？",extracted/6/ZH/2021_BIO_Ch36_MC_c.docx
-ZH,BCCMB0410000022,qa-removed-text-drawing,8,41,第41章 現代生物工程的技術,在步驟 3，為甚麼要把凝膠浸於鹼性溶液中？,extracted/8/ZH/2021_BIO_Ch41_MC_c.docx
-ZH,BCCMB0410000023,qa-removed-text-drawing,8,41,第41章 現代生物工程的技術,"以下哪些是步驟 4 放射性 DNA 探針的目的？
-(1)	用以得出 DNA 片段的大小。
-(2)	用以在下一步把 X 射線底片曝光。
-(3)	用以和凝膠上互補的序列結合。",extracted/8/ZH/2021_BIO_Ch41_MC_c.docx
-ZH,BCCMB0430000026,qa-removed-crop,8,43,第43章 生物倫理學,"有些國家實行《胚胎保護法》。《胚胎保護法》訂明：
-[圖片]
-這對幹細胞研究來說，意味着甚麼？
-(1)	不准進行任何幹細胞研究。
-(2)	不准為幹細胞研究製造胚胎。
-(3)	允許使用 IVF 剩餘的胚胎作幹細胞研究。",extracted/8/ZH/2021_BIO_Ch43_MC_c.docx
-ZH,BCCMC0020000029,too-small,1A,2,第2章 生命分子,"以下方程式顯示綠色植物進行光合作用的過程。
-[圖片]
-水在以上的過程中有哪（些）作用？
-(1)	作為反應物
-(2)	作為反應的介質
-(3)	作為冷卻劑",extracted/1A/ZH/BIO_Ch02_MC_c.doc
-ZH,BCCMC0180000056,qa-removed-text-drawing,2B,18,第18章 人體的運動,"[圖片]
-空腔 1 中的液體是由以下哪個構造分泌的？",extracted/2B/ZH/BIO_Ch18_MC_c.doc
-ZH,BCCMC0200500017,qa-removed-text-drawing,2C,20,第20章 生態系,圖中的哪個過程需要腐敗細菌？,extracted/2C/ZH/BIO_Ch20_MC_c.doc
-ZH,BCCMC0200500018,qa-removed-text-drawing,2C,20,第20章 生態系,圖中的哪個過程需要反硝化細菌？,extracted/2C/ZH/BIO_Ch20_MC_c.doc
-ZH,BCCMC0210000042,too-small,2C,21,第21章 光合作用,"以下流程圖顯示植物合成蛋白質的不同階段。
-[圖片]
-以下哪個／些階段需要硝酸鹽？",extracted/2C/ZH/BIO_Ch21_MC_c.doc
-ZH,BCCMC0220000017,too-small,2C,22,第22章 呼吸作用,"以下哪個／些呼吸作用的反應會消耗 ATP？
-(1)	葡萄糖  丙糖磷酸
-(2)	丙糖磷酸  丙酮酸鹽
-(3)	丙酮酸鹽  乙酰輔酶 A",extracted/2C/ZH/BIO_Ch22_MC_c.doc
-ZH,BCCMC0300000023,no-graphic,4,30,第30章 生命的起源與進化的證據,以下哪幅圖最能代表四個物種的進化關係？,extracted/4/ZH/BIO_Ch30_MC_c.doc
-ZH,BCCMC0360000012,no-graphic,6,36,第36章 人類對環境的影響,"以下哪些特性使污染物易於被生物積聚？
-(1)	污染物很穩定。
-(2)	污染物具有很高的水溶性。
-(3)	污染物不容易被代謝。",extracted/6/ZH/2021_BIO_Ch36_MC_c.docx
