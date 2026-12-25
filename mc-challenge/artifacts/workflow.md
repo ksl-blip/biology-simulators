@@ -50,11 +50,12 @@
 - 先以現有 32 題樣本為基礎，其餘 5,134 題生成；再針對語言不一致（EN 含中文／ZH 非中文）的 1,085 題重新生成，全部通過語言檢查。
 - 產物：`explanations.js`（App 載入用）及 `artifacts/explanations.json`（下載用）；App 只會在 Google Sheet 解題欄空白時套用，Sheet 有內容時優先採用 Sheet。
 
-## 8. 學生登記
-- 首次使用會顯示全螢幕登記閘門；所有 `@fss.edu.hk` 學校電郵都可登記（正規化為小寫），中文姓名必須含中文字，English Name 必須為英文字母姓名。
+## 8. 學生登入
+- 首次使用會顯示全螢幕登入閘門；以學校 Google 帳戶（`@fss.edu.hk`）直接登入（Google Identity Services ID token），只讀取電郵、姓名及頭像，不要求 Drive 權限。
+- 登入時驗證 Google ID token 的 issuer、audience、`email_verified`、`hd` 及 `@fss.edu.hk` 電郵；非學校帳戶被拒。由 Google 個人檔案自動抽取中文姓名（CJK）及 English Name；reload 後以 localStorage session 保持登入，登出後再按 Google 登入。
 - 老師後台另設白名單（`aristo_mc_teacher_whitelist_v1`），預設只有 `ksl@fss.edu.hk`（管理員電郵不可移除）；只有白名單內電郵見到及進入老師後台。
 - 白名單老師可在老師後台一次過新增／逐個移除可進入後台的電郵（只接受 `@fss.edu.hk`）。
 - 老師後台的全班完成情況及逐題作答分佈只計學生：自動排除老師白名單帳戶（按帳戶中文姓名對應 profile）及預設「同學」示範 profile。
 - 登記後以 `aristo_mc_accounts_v1`／`aristo_mc_session_v1` 存入瀏覽器 localStorage；未登出時重載頁面毋須再登入。
 - 登出會清除 session（保留已登記帳戶）；重新登入須輸入同一電郵＋中文姓名＋English Name；每個登記帳戶對應自己的進度 profile。
-- 限制：純前端登記及老師白名單，只存於該裝置瀏覽器；不驗證電郵擁有權、不跨裝置同步，也不能真正阻止輸入他人學校電郵或繞過前端。要正式全校使用需接 Google 登入或後端。
+- 設定：`google-config.js` 的 `MC_GOOGLE_CLIENT_ID` 使用 GitHub Pages 已授權的公開 OAuth Client ID；可日後換成專用 client。限制：session 及老師白名單只存於該裝置瀏覽器，不跨裝置同步。

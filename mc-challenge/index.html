@@ -18,20 +18,15 @@
           <p class="brand-sub">DSE 生物科選擇題挑戰</p>
         </div>
       </div>
-      <h2>學生登記</h2>
-      <p class="auth-intro">只限學校電郵（<strong>@fss.edu.hk</strong>）登記；登記時須填寫中文姓名及 English Name。登記一次後，如不登出，下次毋須再登入。</p>
-      <form id="auth-form" novalidate>
-        <label for="auth-email">學校電郵</label>
-        <input id="auth-email" type="email" autocomplete="username" placeholder="yourname@fss.edu.hk" required>
-        <label for="auth-zh">中文姓名</label>
-        <input id="auth-zh" type="text" autocomplete="name" placeholder="例如：陳大文" maxlength="40" required>
-        <label for="auth-en">English Name</label>
-        <input id="auth-en" type="text" autocomplete="off" placeholder="例如：Chan Tai Man" maxlength="80" required>
-        <p id="auth-error" class="auth-error hidden" role="alert"></p>
-        <button type="submit" class="btn primary auth-submit" id="auth-submit">登記並開始</button>
-      </form>
-      <p class="auth-note">已登記過？登出後輸入同一學校電郵、中文姓名及 English Name 即可再次登入。</p>
-      <p class="auth-note">登記資料儲存於此裝置瀏覽器；更換裝置需重新登記。</p>
+      <h2>學校 Google 帳戶登入</h2>
+      <p class="auth-intro">只接受 <strong>@fss.edu.hk</strong> 學校 Google 帳戶。登入一次後，如不登出，下次毋須再登入。</p>
+      <div class="google-signin-wrap">
+        <div id="google-signin-btn"></div>
+        <p id="google-signin-status" class="small-note">正在載入 Google 登入…</p>
+      </div>
+      <p id="auth-error" class="auth-error hidden" role="alert"></p>
+      <p class="auth-note">登入只會讀取你的學校電郵、姓名及頭像，不會存取 Google Drive 或其他檔案。</p>
+      <p class="auth-note">登入資料儲存於此裝置瀏覽器；更換裝置需重新登入。</p>
     </div>
   </div>
   <div class="app-shell">
@@ -314,7 +309,7 @@
         </div>
         <div class="card">
           <h3 class="section-title">老師後台白名單（可進入老師後台）</h3>
-          <p class="small-note">只接受 <code>@fss.edu.hk</code> 電郵；只有白名單內的電郵可進入老師後台（不影響學生登記）。管理員電郵不可移除。</p>
+          <p class="small-note">只接受 <code>@fss.edu.hk</code> 電郵；只有白名單內的電郵可進入老師後台（不影響學生以 Google 登入）。管理員電郵不可移除。</p>
           <div class="whitelist-row">
             <input id="whitelist-input" type="text" placeholder="例如：chanmt@fss.edu.hk（可一次過輸入多個，用逗號或新行分隔）">
             <button id="btn-add-whitelist" class="primary" type="button">加入白名單</button>
@@ -350,6 +345,7 @@
   </div>
 
   <script src="sheet-config.js"></script>
+  <script src="google-config.js"></script>
   <script src="explanations.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
