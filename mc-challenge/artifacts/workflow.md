@@ -49,3 +49,9 @@
 - 以 DeepSeek API（`deepseek-chat`）分批生成 5,166 題解題（每批 12 題，JSON 物件回應）。
 - 先以現有 32 題樣本為基礎，其餘 5,134 題生成；再針對語言不一致（EN 含中文／ZH 非中文）的 1,085 題重新生成，全部通過語言檢查。
 - 產物：`explanations.js`（App 載入用）及 `artifacts/explanations.json`（下載用）；App 只會在 Google Sheet 解題欄空白時套用，Sheet 有內容時優先採用 Sheet。
+
+## 8. 學生登記
+- 首次使用會顯示全螢幕登記閘門；只接受 `@fss.edu.hk` 學校電郵（正規化為小寫），中文姓名必須含中文字，English Name 必須為英文字母姓名。
+- 登記後以 `aristo_mc_accounts_v1`／`aristo_mc_session_v1` 存入瀏覽器 localStorage；未登出時重載頁面毋須再登入。
+- 登出會清除 session（保留已登記帳戶）；重新登入須輸入同一電郵＋中文姓名＋English Name；每個登記帳戶對應自己的進度 profile。
+- 限制：純前端登記，只存於該裝置瀏覽器；不驗證電郵擁有權、不跨裝置同步，也不能真正阻止輸入他人學校電郵。要正式全校使用需接 Google 登入或後端。

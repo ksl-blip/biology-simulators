@@ -33,6 +33,39 @@ button { cursor: pointer; }
 .muted { color: var(--muted); }
 .small-note { color: var(--muted); font-size: 0.86rem; }
 
+/* ---------- registration gate ---------- */
+.auth-gate {
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow-y: auto;
+  background: radial-gradient(circle at 12% 0%, #dff5ee 0%, transparent 40%), rgba(243, 247, 245, 0.97);
+}
+.auth-card {
+  width: min(440px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+  padding: 26px 24px 22px; box-shadow: var(--shadow);
+}
+.auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.auth-brand h1 { font-size: 1.15rem; margin: 0; line-height: 1.2; }
+.auth-card h2 { font-size: 1.25rem; margin: 0 0 6px; }
+.auth-intro { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+.auth-intro strong { color: var(--brand-dark); }
+.auth-card label { display: block; margin: 12px 0 5px; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+.auth-card input {
+  width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px;
+  background: #fbfdfc; color: var(--ink); outline: none;
+}
+.auth-card input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.auth-error {
+  margin: 12px 0 0; padding: 9px 11px; border-radius: 10px;
+  background: var(--bad-soft); color: var(--bad); font-size: 0.88rem; font-weight: 600;
+}
+.auth-submit { width: 100%; margin-top: 16px; }
+.auth-note { margin: 12px 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
+.account-badge {
+  display: inline-flex; align-items: center; max-width: 240px; padding: 4px 9px; border-radius: 999px;
+  background: var(--brand-soft); color: var(--brand-dark); font-size: 0.78rem; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
 .app-shell { max-width: 920px; margin: 0 auto; padding: 18px 16px 40px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px 18px; }
 .brand { display: flex; align-items: center; gap: 12px; }

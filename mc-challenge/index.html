@@ -9,6 +9,31 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div id="auth-gate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark">MC</span>
+        <div>
+          <h1>Aristo MC Challenge</h1>
+          <p class="brand-sub">DSE 生物科選擇題挑戰</p>
+        </div>
+      </div>
+      <h2>學生登記</h2>
+      <p class="auth-intro">只限學校電郵（<strong>@fss.edu.hk</strong>）登記；登記時須填寫中文姓名及 English Name。登記一次後，如不登出，下次毋須再登入。</p>
+      <form id="auth-form" novalidate>
+        <label for="auth-email">學校電郵</label>
+        <input id="auth-email" type="email" autocomplete="username" placeholder="yourname@fss.edu.hk" required>
+        <label for="auth-zh">中文姓名</label>
+        <input id="auth-zh" type="text" autocomplete="name" placeholder="例如：陳大文" maxlength="40" required>
+        <label for="auth-en">English Name</label>
+        <input id="auth-en" type="text" autocomplete="off" placeholder="例如：Chan Tai Man" maxlength="80" required>
+        <p id="auth-error" class="auth-error hidden" role="alert"></p>
+        <button type="submit" class="btn primary auth-submit" id="auth-submit">登記並開始</button>
+      </form>
+      <p class="auth-note">已登記過？登出後輸入同一學校電郵、中文姓名及 English Name 即可再次登入。</p>
+      <p class="auth-note">登記資料儲存於此裝置瀏覽器；更換裝置需重新登記。</p>
+    </div>
+  </div>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
@@ -19,6 +44,8 @@
         </div>
       </div>
       <div class="top-actions">
+        <span id="account-badge" class="account-badge hidden"></span>
+        <button id="btn-logout" class="ghost hidden" type="button">登出</button>
         <span id="sheet-status" class="sheet-status hidden"></span>
         <button id="btn-home" class="ghost hidden" type="button">主頁</button>
       </div>
