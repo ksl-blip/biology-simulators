@@ -1610,6 +1610,132 @@
     updateAvailable();
     goHome();
   }
+  // ---------- Google Sign-In (school @fss.edu.hk accounts) ----------
+  const GOOGLE_CLIENT_ID = String(window.MC_GOOGLE_CLIENT_ID || '').trim();
+  function setGoogleStatus(msg) {
+    const el = $('google-signin-status');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.classList.toggle('hidden', !msg);
+  }
+  function loadGoogleScript() {
+    return new Promise((resolve, reject) => {
+      if (window.google && google.accounts && google.accounts.id) { resolve(); return; }
+      const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error('load failed')), { once: true });
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('load failed'));
+      document.head.appendChild(s);
+    });
+  }
+  function extractGoogleNames(payload) {
+    const fields = [payload.family_name, payload.given_name, payload.name]
+      .filter(x => typeof x === 'string' && x.trim()).map(x => x.trim());
+    const cjkField = fields.find(x => /[\u4e00-\u9fff]/.test(x));
+    let zhName = '';
+    if (cjkField) {
+      const runs = cjkField.match(/[\u4e00-\u9fff·]+/g);
+      zhName = runs ? runs.join('') : cjkField;
+    }
+    const enField = fields.find(x => /[A-Za-z]{2,}/.test(x) && !/[\u4e00-\u9fff]/.test(x))
+      || fields.find(x => /[A-Za-z]{2,}/.test(x));
+    let enName = '';
+    if (enField) enName = enField.replace(/[\u4e00-\u9fff]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!zhName) zhName = (payload.name && /[\u4e00-\u9fff]/.test(payload.name)) ? payload.name : normalizeEmail(payload.email).split('@')[0];
+    if (!enName) enName = (payload.name && /[A-Za-z]{2,}/.test(payload.name)) ? payload.name.replace(/[\u4e00-\u9fff]+/g, ' ').replace(/\s+/g, ' ').trim() : zhName;
+    return { zhName: zhName.slice(0, 40), enName: enName.slice(0, 80) };
+  }
+  function parseGoogleCredential(credential) {
+    const parts = String(credential || '').split('.');
+    if (parts.length < 2) throw new Error('Google 登入憑證無效。');
+    let payload;
+    try {
+      const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = b64 + '='.repeat((4 - b64.length % 4) % 4);
+      const binary = atob(padded);
+      const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+      payload = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    } catch { throw new Error('Google 登入憑證無法解讀。'); }
+    if (payload.iss !== 'https://accounts.google.com' && payload.iss !== 'accounts.google.com') {
+      throw new Error('Google 登入憑證來源不正確。');
+    }
+    if (GOOGLE_CLIENT_ID && payload.aud !== GOOGLE_CLIENT_ID) {
+      throw new Error('Google 登入憑證不屬於此網站。');
+    }
+    if (!payload.email_verified) throw new Error('你的 Google 電郵尚未驗證。');
+    const email = normalizeEmail(payload.email);
+    if (!isValidSchoolEmail(email) || (payload.hd && payload.hd !== 'fss.edu.hk')) {
+      throw new Error('只接受 @fss.edu.hk 學校 Google 帳戶登入。');
+    }
+    const names = extractGoogleNames(payload);
+    return {
+      email, zhName: names.zhName, enName: names.enName,
+      picture: payload.picture || '', sub: payload.sub || '', name: payload.name || '',
+    };
+  }
+  function handleGoogleCredential(response) {
+    try {
+      const parsed = parseGoogleCredential(response && response.credential);
+      const accounts = loadAccounts();
+      let account = accounts.find(a => normalizeEmail(a.email) === parsed.email);
+      if (account) {
+        if (!isValidZhName(account.zhName)) account.zhName = parsed.zhName;
+        if (!isValidEnName(account.enName)) account.enName = parsed.enName;
+        account.picture = parsed.picture || account.picture || '';
+        account.googleSub = parsed.sub || account.googleSub || '';
+        account.via = 'google';
+      } else {
+        account = {
+          email: parsed.email, zhName: parsed.zhName, enName: parsed.enName,
+          picture: parsed.picture, googleSub: parsed.sub, via: 'google', createdAt: Date.now(),
+        };
+        accounts.push(account);
+      }
+      saveAccounts(accounts);
+      showAuthError('');
+      activateAccount(account);
+    } catch (err) {
+      showAuthError(String(err && err.message ? err.message : err));
+    }
+  }
+  function setupGoogleSignIn() {
+    const btn = $('google-signin-btn');
+    if (!btn) return;
+    if (!GOOGLE_CLIENT_ID) {
+      setGoogleStatus('未設定 Google 登入 Client ID。');
+      showAuthError('Google 登入尚未設定，請聯絡老師。');
+      return;
+    }
+    if (btn.dataset.ready === '1') return;
+    setGoogleStatus('正在載入 Google 登入…');
+    loadGoogleScript().then(() => {
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredential,
+        auto_select: false,
+        ux_mode: 'popup',
+      });
+      btn.innerHTML = '';
+      google.accounts.id.renderButton(btn, {
+        theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill',
+        logo_alignment: 'left', width: 300, locale: 'zh_TW',
+      });
+      btn.dataset.ready = '1';
+      setGoogleStatus('請按上方按鈕，用學校 @fss.edu.hk Google 帳戶登入。');
+    }).catch(() => {
+      setGoogleStatus('');
+      showAuthError('Google 登入載入失敗，請檢查網絡後重新載入頁面。');
+    });
+  }
+
   function initAuth() {
     loadWhitelist();
     const accounts = loadAccounts();
@@ -1631,47 +1757,10 @@
       renderAccount(null);
       setAuthGate(true);
     }
-    $('auth-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const email = normalizeEmail($('auth-email').value);
-      const zhName = String($('auth-zh').value || '').trim();
-      const enName = String($('auth-en').value || '').trim();
-      if (!isValidSchoolEmail(email)) {
-        showAuthError('只接受 @fss.edu.hk 學校電郵（例如：chanmt@fss.edu.hk）。');
-        $('auth-email').focus();
-        return;
-      }
-      if (!isValidZhName(zhName)) {
-        showAuthError('請輸入中文姓名（必須包含中文字，最多 40 字）。');
-        $('auth-zh').focus();
-        return;
-      }
-      if (!isValidEnName(enName)) {
-        showAuthError('請輸入 English Name（例如：Chan Tai Man）。');
-        $('auth-en').focus();
-        return;
-      }
-      const list = loadAccounts();
-      let account = list.find(a => normalizeEmail(a.email) === email);
-      if (account) {
-        if (String(account.zhName || '').trim() !== zhName || String(account.enName || '').trim() !== enName) {
-          showAuthError('此電郵已登記；請輸入登記時相同的中文姓名及 English Name 登入。');
-          return;
-        }
-      } else {
-        account = { email, zhName, enName, createdAt: Date.now() };
-        list.push(account);
-        saveAccounts(list);
-      }
-      showAuthError('');
-      activateAccount(account);
-    });
+    setupGoogleSignIn();
     $('btn-logout').addEventListener('click', () => {
       try { localStorage.removeItem(STORAGE.session); } catch {}
       renderAccount(null);
-      $('auth-email').value = '';
-      $('auth-zh').value = '';
-      $('auth-en').value = '';
       showAuthError('');
       setAuthGate(true);
     });
@@ -1763,6 +1852,8 @@
       getState: () => state,
       switchProfile,
       profileSummary,
+      parseGoogleCredential,
+      handleGoogleCredential,
     };
   }
 
