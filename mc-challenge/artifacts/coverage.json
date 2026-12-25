@@ -1,24 +1,24 @@
 {
- "updated": "2026-12-25T11:30:28",
+ "updated": "2026-12-25T16:06:01",
  "questions_total": 5166,
  "image_flagged_total": 1789,
- "images_available": 1778,
- "images_missing": 11,
- "coverage_pct": 99.4,
+ "images_available": 1789,
+ "images_missing": 0,
+ "coverage_pct": 100.0,
  "by_language": {
   "ZH_total": 863,
-  "ZH_have": 859,
+  "ZH_have": 863,
   "EN_total": 926,
-  "EN_have": 919
+  "EN_have": 926
  },
  "by_book": {
   "1A": {
    "total": 283,
-   "have": 275
+   "have": 283
   },
   "1B": {
    "total": 214,
-   "have": 212
+   "have": 214
   },
   "2A": {
    "total": 396,
@@ -38,7 +38,7 @@
   },
   "4": {
    "total": 206,
-   "have": 205
+   "have": 206
   },
   "5": {
    "total": 43,
@@ -57,11 +57,6 @@
    "have": 50
   }
  },
- "missing_by_status": {
-  "no-graphic": 4,
-  "too-small": 2,
-  "qa-removed-crop": 4,
-  "id-not-found": 1
- },
+ "missing_by_status": {},
  "explanations_sample_count": 32
 }
