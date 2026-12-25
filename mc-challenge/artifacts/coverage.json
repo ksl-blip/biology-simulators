@@ -58,5 +58,8 @@
   }
  },
  "missing_by_status": {},
- "explanations_sample_count": 32
+ "explanations_sample_count": 32,
+ "explanations_available": 5166,
+ "explanations_total": 5166,
+ "explanations_note": "AI-generated (DeepSeek API) and language-checked; not individually human-reviewed"
 }

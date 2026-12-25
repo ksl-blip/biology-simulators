@@ -399,6 +399,16 @@
     for (const q of DATA) DATA_MAP.set(keyOf(q), q);
   }
 
+  function applyExplanationOverrides() {
+    const map = window.MC_EXPLANATIONS || {};
+    for (const q of DATA) {
+      if (!String(q.explanation || '').trim()) {
+        const ex = map[keyOf(q)];
+        if (ex) q.explanation = ex;
+      }
+    }
+  }
+
   // ---------- screens / setup ----------
   function showScreen(name) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -530,6 +540,7 @@
   }
 
   function refreshDataViews() {
+    applyExplanationOverrides();
     rebuildDataMap();
     if (!DATA.length) return;
     renderDashboard();
@@ -1485,6 +1496,7 @@
     const rows = await loadSheetData(cfg.sheetId, cfg.sheetName, cfg.gid);
     if (rows && rows.length) {
       DATA = rows;
+      applyExplanationOverrides();
       refreshDataViews();
       setSheetStatus(`🌐 Google Sheet 即時題庫 · ${rows.length.toLocaleString()} 題`, 'live');
     } else {
