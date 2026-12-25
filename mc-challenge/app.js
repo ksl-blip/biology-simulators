@@ -1259,8 +1259,8 @@
     // student table: roster order first, then other profiles
     const names = [];
     const seen = new Set();
-    for (const r of state.roster) { if (!seen.has(r.name)) { names.push(r.name); seen.add(r.name); } }
-    for (const n of Object.keys(state.profiles)) { if (!seen.has(n)) { names.push(n); seen.add(n); } }
+    for (const r of state.roster) { if (!isExcludedFromOverallProfile(r.name) && !seen.has(r.name)) { names.push(r.name); seen.add(r.name); } }
+    for (const n of Object.keys(state.profiles)) { if (!isExcludedFromOverallProfile(n) && !seen.has(n)) { names.push(n); seen.add(n); } }
     const rows = names.map(name => {
       const s = profileSummary(name);
       return `<tr class="${name === state.profile ? 'active-row' : ''}">
@@ -1292,8 +1292,8 @@
       const c = rec.choices || {};
       for (const k of ['A', 'B', 'C', 'D', 'timeout', 'skipped']) a.choices[k] += Number(c[k]) || 0;
     }
-    for (const p of Object.values(state.profiles)) {
-      if (!p) continue;
+    for (const [profileName, p] of Object.entries(state.profiles)) {
+      if (!p || isExcludedFromOverallProfile(profileName)) continue;
       for (const [k, rec] of Object.entries(p.progress || {})) addRec(k, rec);
       for (const [k, rec] of Object.entries(p.mockDetail || {})) addRec(k, rec);
     }
@@ -1531,6 +1531,24 @@
   }
   function isWhitelisted(email) { return loadWhitelist().includes(normalizeEmail(email)); }
   function isAdminEmail(email) { return ADMIN_EMAILS.includes(normalizeEmail(email)); }
+  function getTeacherProfileNames() {
+    const whitelist = loadWhitelist();
+    const accounts = loadAccounts();
+    const names = new Set();
+    for (const a of accounts) {
+      if (whitelist.includes(normalizeEmail(a.email))) {
+        const name = String(a.zhName || '').trim().slice(0, 40);
+        if (name) names.add(name);
+      }
+    }
+    return names;
+  }
+  function isExcludedFromOverallProfile(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return true;
+    if (clean === '同學') return true;
+    return getTeacherProfileNames().has(clean);
+  }
   function isValidZhName(name) {
     const s = String(name || '').trim();
     return s.length >= 1 && s.length <= 40 && /[\u4e00-\u9fff]/.test(s);
