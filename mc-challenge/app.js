@@ -16,6 +16,7 @@
     legacyHistory: 'aristo_mc_history_v1',
     accounts: 'aristo_mc_accounts_v1',
     session: 'aristo_mc_session_v1',
+    whitelist: 'aristo_mc_email_whitelist_v1',
   };
 
   const state = {
@@ -1439,7 +1440,9 @@
     });
     $('btn-data-back').addEventListener('click', goHome);
     $('btn-open-teacher').addEventListener('click', () => {
+      if (!isAdminEmail(currentAccountEmail)) return;
       renderTeacherScreen();
+      renderWhitelistUI();
       showScreen('teacher');
     });
     $('btn-teacher-back').addEventListener('click', goHome);
@@ -1484,10 +1487,26 @@
       saveActiveProfile();
       renderTeacherScreen();
     });
+    $('btn-add-whitelist').addEventListener('click', addWhitelistFromInput);
+    $('whitelist-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); addWhitelistFromInput(); }
+    });
+    $('whitelist-list').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-del-whitelist]');
+      if (!btn) return;
+      const email = normalizeEmail(btn.dataset.delWhitelist);
+      if (isAdminEmail(email)) { whitelistMessage('管理員電郵不可移除。', true); return; }
+      saveWhitelist(loadWhitelist().filter(x => x !== email));
+      renderWhitelistUI();
+      whitelistMessage('已移除 ' + email, false);
+    });
     document.addEventListener('keydown', handleKey);
   }
 
   // ---------- student registration / session ----------
+  const DEFAULT_WHITELIST = ['ksl@fss.edu.hk'];
+  const ADMIN_EMAILS = ['ksl@fss.edu.hk'];
+  let currentAccountEmail = '';
   function normalizeEmail(v) { return String(v || '').trim().toLowerCase(); }
   function loadAccounts() {
     const arr = safeJson(STORAGE.accounts, []);
@@ -1497,6 +1516,21 @@
   function isValidSchoolEmail(email) {
     return /^[a-z0-9._%+-]+@fss\.edu\.hk$/i.test(email);
   }
+  function loadWhitelist() {
+    const raw = safeJson(STORAGE.whitelist, null);
+    let list = Array.isArray(raw) ? raw.map(normalizeEmail).filter(isValidSchoolEmail) : [];
+    list = [...new Set(list)];
+    if (!list.length) list = DEFAULT_WHITELIST.slice();
+    for (const admin of ADMIN_EMAILS) if (!list.includes(admin)) list.push(admin);
+    if (!Array.isArray(raw) || raw.length !== list.length) saveWhitelist(list);
+    return list;
+  }
+  function saveWhitelist(list) {
+    const clean = [...new Set((Array.isArray(list) ? list : []).map(normalizeEmail).filter(isValidSchoolEmail))];
+    safeSet(STORAGE.whitelist, JSON.stringify(clean));
+  }
+  function isWhitelisted(email) { return loadWhitelist().includes(normalizeEmail(email)); }
+  function isAdminEmail(email) { return ADMIN_EMAILS.includes(normalizeEmail(email)); }
   function isValidZhName(name) {
     const s = String(name || '').trim();
     return s.length >= 1 && s.length <= 40 && /[\u4e00-\u9fff]/.test(s);
@@ -1526,6 +1560,8 @@
     const badge = $('account-badge');
     const logout = $('btn-logout');
     const editBtn = $('btn-edit-name');
+    const teacherCard = $('teacher-feature-card');
+    currentAccountEmail = account ? normalizeEmail(account.email) : '';
     if (account) {
       if (badge) {
         badge.textContent = `${account.zhName} · ${account.enName}`;
@@ -1534,10 +1570,12 @@
       }
       if (logout) logout.classList.remove('hidden');
       if (editBtn) editBtn.classList.add('hidden');
+      if (teacherCard) teacherCard.classList.toggle('hidden', !isAdminEmail(account.email));
     } else {
       if (badge) { badge.textContent = ''; badge.classList.add('hidden'); badge.removeAttribute('title'); }
       if (logout) logout.classList.add('hidden');
       if (editBtn) editBtn.classList.remove('hidden');
+      if (teacherCard) teacherCard.classList.add('hidden');
     }
   }
   function activateAccount(account) {
@@ -1555,8 +1593,13 @@
     goHome();
   }
   function initAuth() {
+    loadWhitelist();
     const accounts = loadAccounts();
-    const session = getSessionAccount();
+    let session = getSessionAccount();
+    if (session && !isWhitelisted(session.email)) {
+      session = null;
+      try { localStorage.removeItem(STORAGE.session); } catch {}
+    }
     if (session) {
       renderAccount(session);
       setAuthGate(false);
@@ -1581,6 +1624,11 @@
       const enName = String($('auth-en').value || '').trim();
       if (!isValidSchoolEmail(email)) {
         showAuthError('只接受 @fss.edu.hk 學校電郵（例如：chanmt@fss.edu.hk）。');
+        $('auth-email').focus();
+        return;
+      }
+      if (!isWhitelisted(email)) {
+        showAuthError('此電郵未在白名單，請聯絡老師將電郵加入白名單。');
         $('auth-email').focus();
         return;
       }
@@ -1618,6 +1666,45 @@
       showAuthError('');
       setAuthGate(true);
     });
+  }
+
+  function whitelistMessage(msg, isError) {
+    const el = $('whitelist-msg');
+    if (!el) return;
+    if (!msg) { el.textContent = ''; el.classList.add('hidden'); return; }
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    el.style.color = isError ? 'var(--bad)' : 'var(--good)';
+  }
+  function renderWhitelistUI() {
+    const el = $('whitelist-list');
+    if (!el) return;
+    const list = loadWhitelist();
+    el.innerHTML = list.map(email => {
+      const admin = isAdminEmail(email);
+      return `<span class="roster-chip"><strong>${escapeHtml(email)}</strong>${admin
+        ? ' <span class="badge">管理員</span>'
+        : ` <button type="button" class="mini-btn danger" data-del-whitelist="${escapeHtml(email)}">移除</button>`}</span>`;
+    }).join('');
+  }
+  function addWhitelistFromInput() {
+    const raw = String($('whitelist-input').value || '');
+    const parts = raw.split(/[\s,;]+/).map(normalizeEmail).filter(Boolean);
+    if (!parts.length) { whitelistMessage('請輸入電郵地址。', true); return; }
+    const invalid = parts.filter(e => !isValidSchoolEmail(e));
+    if (invalid.length) {
+      whitelistMessage('只接受 @fss.edu.hk 電郵；無效：' + invalid.join(', '), true);
+      return;
+    }
+    const list = loadWhitelist();
+    let added = 0;
+    for (const email of parts) {
+      if (!list.includes(email)) { list.push(email); added += 1; }
+    }
+    saveWhitelist(list);
+    $('whitelist-input').value = '';
+    renderWhitelistUI();
+    whitelistMessage(added ? `已加入 ${added} 個電郵到白名單。` : '這些電郵已在白名單。', false);
   }
 
   // ---------- live sheet / init ----------
