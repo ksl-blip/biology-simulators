@@ -14,6 +14,8 @@
     legacyCompletions: 'aristo_mc_completions_v2',
     legacyBest: 'aristo_mc_best_v1',
     legacyHistory: 'aristo_mc_history_v1',
+    accounts: 'aristo_mc_accounts_v1',
+    session: 'aristo_mc_session_v1',
   };
 
   const state = {
@@ -1485,6 +1487,139 @@
     document.addEventListener('keydown', handleKey);
   }
 
+  // ---------- student registration / session ----------
+  function normalizeEmail(v) { return String(v || '').trim().toLowerCase(); }
+  function loadAccounts() {
+    const arr = safeJson(STORAGE.accounts, []);
+    return Array.isArray(arr) ? arr.filter(a => a && typeof a.email === 'string' && a.email.trim()) : [];
+  }
+  function saveAccounts(accounts) { safeSet(STORAGE.accounts, JSON.stringify(accounts)); }
+  function isValidSchoolEmail(email) {
+    return /^[a-z0-9._%+-]+@fss\.edu\.hk$/i.test(email);
+  }
+  function isValidZhName(name) {
+    const s = String(name || '').trim();
+    return s.length >= 1 && s.length <= 40 && /[\u4e00-\u9fff]/.test(s);
+  }
+  function isValidEnName(name) {
+    const s = String(name || '').trim();
+    return s.length >= 2 && s.length <= 80 && /^[A-Za-z][A-Za-z .'-]*$/.test(s) && /[A-Za-z]{2,}/.test(s);
+  }
+  function getSessionAccount() {
+    const email = normalizeEmail(safeGet(STORAGE.session, ''));
+    if (!email) return null;
+    return loadAccounts().find(a => normalizeEmail(a.email) === email) || null;
+  }
+  function showAuthError(msg) {
+    const el = $('auth-error');
+    if (!el) return;
+    if (!msg) { el.textContent = ''; el.classList.add('hidden'); }
+    else { el.textContent = msg; el.classList.remove('hidden'); }
+  }
+  function setAuthGate(show) {
+    const gate = $('auth-gate');
+    if (!gate) return;
+    gate.classList.toggle('hidden', !show);
+    if (show) setTimeout(() => { const e = $('auth-email'); if (e) e.focus(); }, 60);
+  }
+  function renderAccount(account) {
+    const badge = $('account-badge');
+    const logout = $('btn-logout');
+    const editBtn = $('btn-edit-name');
+    if (account) {
+      if (badge) {
+        badge.textContent = `${account.zhName} · ${account.enName}`;
+        badge.title = account.email;
+        badge.classList.remove('hidden');
+      }
+      if (logout) logout.classList.remove('hidden');
+      if (editBtn) editBtn.classList.add('hidden');
+    } else {
+      if (badge) { badge.textContent = ''; badge.classList.add('hidden'); badge.removeAttribute('title'); }
+      if (logout) logout.classList.add('hidden');
+      if (editBtn) editBtn.classList.remove('hidden');
+    }
+  }
+  function activateAccount(account) {
+    const profileName = String(account.zhName || '').trim().slice(0, 40) || '同學';
+    if (!state.profiles[profileName]) state.profiles[profileName] = makeProfile(profileName);
+    ensureProfileShape(state.profiles[profileName]);
+    if (profileName !== state.profile) switchProfile(profileName);
+    saveActiveProfile();
+    safeSet(STORAGE.session, normalizeEmail(account.email));
+    renderAccount(account);
+    setAuthGate(false);
+    renderProfile();
+    renderDashboard();
+    updateAvailable();
+    goHome();
+  }
+  function initAuth() {
+    const accounts = loadAccounts();
+    const session = getSessionAccount();
+    if (session) {
+      renderAccount(session);
+      setAuthGate(false);
+      const profileName = String(session.zhName || '').trim().slice(0, 40) || '同學';
+      if (profileName !== state.profile) {
+        if (!state.profiles[profileName]) state.profiles[profileName] = makeProfile(profileName);
+        ensureProfileShape(state.profiles[profileName]);
+        switchProfile(profileName);
+        saveActiveProfile();
+      }
+      renderProfile();
+      renderDashboard();
+      updateAvailable();
+    } else {
+      renderAccount(null);
+      setAuthGate(true);
+    }
+    $('auth-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = normalizeEmail($('auth-email').value);
+      const zhName = String($('auth-zh').value || '').trim();
+      const enName = String($('auth-en').value || '').trim();
+      if (!isValidSchoolEmail(email)) {
+        showAuthError('只接受 @fss.edu.hk 學校電郵（例如：chanmt@fss.edu.hk）。');
+        $('auth-email').focus();
+        return;
+      }
+      if (!isValidZhName(zhName)) {
+        showAuthError('請輸入中文姓名（必須包含中文字，最多 40 字）。');
+        $('auth-zh').focus();
+        return;
+      }
+      if (!isValidEnName(enName)) {
+        showAuthError('請輸入 English Name（例如：Chan Tai Man）。');
+        $('auth-en').focus();
+        return;
+      }
+      const list = loadAccounts();
+      let account = list.find(a => normalizeEmail(a.email) === email);
+      if (account) {
+        if (String(account.zhName || '').trim() !== zhName || String(account.enName || '').trim() !== enName) {
+          showAuthError('此電郵已登記；請輸入登記時相同的中文姓名及 English Name 登入。');
+          return;
+        }
+      } else {
+        account = { email, zhName, enName, createdAt: Date.now() };
+        list.push(account);
+        saveAccounts(list);
+      }
+      showAuthError('');
+      activateAccount(account);
+    });
+    $('btn-logout').addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE.session); } catch {}
+      renderAccount(null);
+      $('auth-email').value = '';
+      $('auth-zh').value = '';
+      $('auth-en').value = '';
+      showAuthError('');
+      setAuthGate(true);
+    });
+  }
+
   // ---------- live sheet / init ----------
   async function initLiveSheet() {
     const cfg = getSheetConfig();
@@ -1519,6 +1654,7 @@
     populateChapters();
     populateMockChapters();
     bindEvents();
+    initAuth();
     updateAvailable();
     showScreen('start');
     initLiveSheet();
