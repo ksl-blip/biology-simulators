@@ -93,7 +93,7 @@
         <tr><td>模擬卷（自選課題、章號 1–43、最多 36 題／36 分鐘）</td><td><span class="pill good">已上線</span></td></tr>
         <tr><td>我的數據（強弱項、統計圖、測驗紀錄）</td><td><span class="pill good">已上線</span></td></tr>
         <tr><td>老師後台（本機示範：名單、全班統計、逐題分佈）</td><td><span class="pill good">已上線</span></td></tr>
-        <tr><td>學生登記（@fss.edu.hk 電郵＋中文姓名＋English Name）</td><td><span class="pill good">已上線</span> · 白名單由老師後台管理（預設 ksl@fss.edu.hk）；本機 localStorage 保持登入</td></tr>
+        <tr><td>學生登記（@fss.edu.hk 電郵＋中文姓名＋English Name）</td><td><span class="pill good">已上線</span> · 所有 @fss.edu.hk 可登記；老師後台另設白名單（預設 ksl@fss.edu.hk）</td></tr>
         <tr><td>5,166 題解題</td><td><span class="pill good">已上線</span> · DeepSeek API 生成、按語言檢查、未逐題人手覆核</td></tr>
         <tr><td>圖片缺失清單／工作流程文件</td><td>見下方產物下載</td></tr>
       </table>
@@ -110,7 +110,7 @@
         <li><span class="dot done">✓</span><div><strong>圖片補回</strong>：用同頁上方圖形、上一頁／下一頁群組圖、全題圖片區塊、向量圖群組及針對性裁切，三輪共補回 209 題；現時 1,789／1,789（100%）。</div></li>
         <li><span class="dot done">✓</span><div><strong>自選課題模式</strong>：模擬卷改以章號（第 1–43 章）分課題，選單顯示課題名及題數；少於 36 題時用該課全部題目。</div></li>
         <li><span class="dot done">✓</span><div><strong>題解生成</strong>：5,166 題解題以 DeepSeek API 分批生成，按題目語言檢查（繁中／English），寫入 <code>explanations.js</code> 並自動填入 Google Sheet 空白解題欄。</div></li>
-        <li><span class="dot done">✓</span><div><strong>學生登記＋白名單</strong>：只接受白名單內 @fss.edu.hk 電郵（預設 ksl@fss.edu.hk），須填中文姓名及 English Name；老師後台可新增／移除白名單電郵；非管理員看不到老師後台。</div></li>
+        <li><span class="dot done">✓</span><div><strong>學生登記＋老師後台白名單</strong>：所有 @fss.edu.hk 電郵可登記，須填中文姓名及 English Name；只有「老師後台白名單」內電郵可進入老師後台（預設 ksl@fss.edu.hk），白名單老師可新增／移除名單。</div></li>
         <li><span class="dot todo">…</span><div><strong>待辦</strong>：真正跨裝置 Google 登入／老師後台（登記暫時只存本機，不驗證電郵擁有權）；人手抽查少量自動裁切圖片及 AI 題解。</div></li>
       </ul>
     </section>
@@ -161,7 +161,7 @@
       <div class="log-item"><span class="log-date">2026-12-24</span> · 合併 #36 圖片完整性清理、#37 自選課題模式、#38 補回 97 題；第二輪向量圖／鄰頁補回 101 題；最後 11 題針對性裁切後達成 1,789／1,789（100%）</div>
       <div class="log-item"><span class="log-date">2026-12-25</span> · 5,166 題解題生成完成（DeepSeek API，繁中 2,583／English 2,583；全部語言驗證通過）</div>
       <div class="log-item"><span class="log-date">2026-12-25</span> · 新增學生登記閘門（@fss.edu.hk 學校電郵、中文姓名、English Name；未登出保持登入）</div>
-      <div class="log-item"><span class="log-date">2026-12-25</span> · 加入登記電郵白名單（預設只准 ksl@fss.edu.hk；老師後台可管理白名單；管理員才見到老師後台）</div>
+      <div class="log-item"><span class="log-date">2026-12-25</span> · 修正為老師後台白名單：所有 @fss.edu.hk 可登記；只有白名單電郵可進入老師後台（預設 ksl@fss.edu.hk，後台可管理）</div>
       <div class="log-item"><span class="log-date">2026-12-21</span> · 合併 #31–#35：v2/v3 功能、Google Sheet 即時同步、批次圖片、QA 清理</div>
       <div class="log-item"><span class="log-date">2026-12-19～20</span> · 完成 Aristo 5,166 題題庫及本地 MC Challenge v1</div>
     </section>
