@@ -1129,6 +1129,205 @@
       </div>`;
     }).join('');
   }
+  function pairKeyOf(q) {
+    const id = String(q && q.id || '');
+    return id.length > 3 ? id.slice(3) : id;
+  }
+  function activeMockDetail() {
+    const p = state.profiles[state.profile];
+    return (p && p.mockDetail && typeof p.mockDetail === 'object') ? p.mockDetail : {};
+  }
+  function buildCoverage() {
+    const pairs = new Map();
+    for (const q of DATA) {
+      const pk = pairKeyOf(q);
+      if (!pk) continue;
+      if (!pairs.has(pk)) pairs.set(pk, { key: pk, q, book: q.book || '未分類', ch: String(q.ch || ''), chapter: chapterLabel(q) });
+    }
+    const attempted = new Set();
+    const collect = source => {
+      for (const [key, rec] of Object.entries(source || {})) {
+        if (!rec || (Number(rec.attempts) || 0) <= 0) continue;
+        const q = DATA_MAP.get(key);
+        if (q) attempted.add(pairKeyOf(q));
+      }
+    };
+    collect(state.progress);
+    collect(activeMockDetail());
+    const bookMap = new Map();
+    const chMap = new Map();
+    for (const p of pairs.values()) {
+      const done = attempted.has(p.key);
+      const targets = [
+        [bookMap, { key: p.book, label: p.book }],
+        [chMap, { key: p.ch, label: p.chapter, ch: p.ch }],
+      ];
+      for (const [map, meta] of targets) {
+        const cur = map.get(meta.key) || { ...meta, total: 0, done: 0 };
+        cur.total += 1;
+        if (done) cur.done += 1;
+        map.set(meta.key, cur);
+      }
+    }
+    const books = [...bookMap.values()].sort((a, b) => {
+      const ia = BOOK_ORDER.indexOf(a.label), ib = BOOK_ORDER.indexOf(b.label);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.label.localeCompare(b.label);
+    });
+    const chapters = [...chMap.values()].sort((a, b) => {
+      const na = parseInt(a.ch, 10), nb = parseInt(b.ch, 10);
+      if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+      return String(a.ch).localeCompare(String(b.ch));
+    });
+    return { total: pairs.size, done: attempted.size, books, chapters };
+  }
+  function renderCoverage() {
+    const el = $('coverage-report');
+    if (!el) return;
+    const cov = buildCoverage();
+    if ($('coverage-total')) $('coverage-total').textContent = cov.total.toLocaleString();
+    const pct = cov.total ? Math.round((cov.done / cov.total) * 100) : 0;
+    const booksHtml = cov.books.map(b => {
+      const p = b.total ? Math.round((b.done / b.total) * 100) : 0;
+      return `<div class="coverage-book-row"><strong>${escapeHtml(b.label)}</strong><div class="chart-bar-track"><div class="chart-bar-fill" style="width:${p}%"></div></div><span class="cov-num">${b.done}/${b.total} · ${p}%</span></div>`;
+    }).join('');
+    el.innerHTML = `<div class="coverage-overall">
+      <div class="coverage-overall-head"><strong>全題庫完成比率</strong><span>${cov.done.toLocaleString()} / ${cov.total.toLocaleString()} 題（${pct}%）</span></div>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="small-note">按冊完成比率</div>
+    <div class="coverage-books">${booksHtml || '<div class="empty-state">未有題目資料。</div>'}</div>`;
+  }
+  function sortPerfRows(rows) {
+    return rows.sort((a, b) => {
+      if (a.attempts && b.attempts) return a.accuracy - b.accuracy || b.attempts - a.attempts;
+      if (a.attempts && !b.attempts) return -1;
+      if (!a.attempts && b.attempts) return 1;
+      return 0;
+    });
+  }
+  function perfCardHtml(r, attr, value, extraMeta) {
+    const pct = r.accuracy == null ? 0 : Math.max(0, Math.min(100, r.accuracy));
+    const cls = r.attempts ? (pct < 60 ? ' low' : '') : ' untried';
+    return `<div class="perf-card${cls}">
+      <div class="perf-head"><strong>${escapeHtml(r.label)}</strong><button type="button" class="practice-mini" ${attr}="${escapeHtml(value)}">練習</button></div>
+      <div class="perf-meta"><span>${r.attempts ? `作答 ${r.attempts} 次 · 正確率 ${pct}%` : '未做過'}</span>${extraMeta || ''}</div>
+      <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }
+  function renderChapterPerformance() {
+    const el = $('chapter-performance');
+    if (!el) return;
+    const perfMap = new Map(breakdown(state.progress).chapters.map(r => [r.label, r]));
+    const cov = buildCoverage();
+    const rows = cov.chapters.map(c => {
+      const perf = perfMap.get(c.label);
+      const total = c.total || 0;
+      const covPct = total ? Math.round((c.done / total) * 100) : 0;
+      return {
+        ch: c.ch, label: c.label,
+        attempts: perf ? perf.attempts : 0,
+        accuracy: perf ? perf.accuracy : null,
+        correct: perf ? perf.correct : 0,
+        extra: `<span>完成 ${c.done}/${total}（${covPct}%）</span>`,
+      };
+    });
+    rows.sort((a, b) => {
+      if (a.attempts && b.attempts) return a.accuracy - b.accuracy || b.attempts - a.attempts;
+      if (a.attempts && !b.attempts) return -1;
+      if (!a.attempts && b.attempts) return 1;
+      return (parseInt(a.ch, 10) || 999) - (parseInt(b.ch, 10) || 999);
+    });
+    el.innerHTML = rows.map(r => perfCardHtml(r, 'data-practice-ch', r.ch, r.extra)).join('') || '<div class="empty-state">未有題目資料。</div>';
+  }
+  function renderSkillPerformance() {
+    const el = $('skill-performance');
+    if (!el) return;
+    const perfMap = new Map(breakdown(state.progress).skills.map(r => [r.label, r]));
+    const pairSets = new Map();
+    for (const q of DATA) {
+      const label = skillLabel(q);
+      if (!label) continue;
+      if (!pairSets.has(label)) pairSets.set(label, new Set());
+      pairSets.get(label).add(pairKeyOf(q));
+    }
+    const rows = [...pairSets.entries()].map(([label, set]) => {
+      const perf = perfMap.get(label);
+      return {
+        label,
+        attempts: perf ? perf.attempts : 0,
+        accuracy: perf ? perf.accuracy : null,
+        extra: `<span>題庫 ${set.size} 題</span>`,
+      };
+    });
+    rows.sort((a, b) => {
+      if (a.attempts && b.attempts) return a.accuracy - b.accuracy || b.attempts - a.attempts;
+      if (a.attempts && !b.attempts) return -1;
+      if (!a.attempts && b.attempts) return 1;
+      return b.attempts - a.attempts || a.label.localeCompare(b.label);
+    });
+    el.innerHTML = rows.map(r => perfCardHtml(r, 'data-practice-skill', r.label, r.extra)).join('') || '<div class="empty-state">未有技巧資料。</div>';
+  }
+  function renderReviewMarked() {
+    const el = $('review-marked');
+    if (!el) return;
+    const review = [];
+    const marked = [];
+    for (const [key, rec] of Object.entries(state.progress || {})) {
+      if (!rec || (Number(rec.attempts) || 0) <= 0) continue;
+      const q = DATA_MAP.get(key);
+      if (!q) continue;
+      if (rec.inReview) review.push({ q, rec });
+      if (rec.marked) marked.push({ q, rec });
+    }
+    review.sort((a, b) => (Number(b.rec.wrong) || 0) - (Number(a.rec.wrong) || 0) || (Number(b.rec.attempts) || 0) - (Number(a.rec.attempts) || 0));
+    marked.sort((a, b) => (Number(b.rec.lastSeen) || 0) - (Number(a.rec.lastSeen) || 0));
+    const item = (x, kind) => {
+      const wrong = Number(x.rec.wrong) || Math.max(0, (Number(x.rec.attempts) || 0) - (Number(x.rec.correct) || 0));
+      const qNo = x.q.questionNo ? `第 ${x.q.questionNo} 題` : x.q.id;
+      const stem = cleanStem(x.q.question || '').slice(0, 90);
+      return `<div class="rm-item"><div class="rm-main"><div class="rm-title">${escapeHtml(qNo)} · ${escapeHtml(chapterLabel(x.q))}</div><div class="rm-stem">${escapeHtml(stem)}${stem.length >= 90 ? '…' : ''}</div></div><div class="rm-count">${kind === 'review' ? `待溫 · 錯 ${wrong} 次` : '★ 已標記'}</div></div>`;
+    };
+    const reviewHtml = review.slice(0, 50).map(x => item(x, 'review')).join('') || '<div class="rm-empty">沒有待溫錯題，保持得不錯！</div>';
+    const markedHtml = marked.slice(0, 50).map(x => item(x, 'marked')).join('') || '<div class="rm-empty">未有任何標記題目。</div>';
+    el.innerHTML = `<div class="rm-section">
+      <div class="rm-head"><h4>待溫錯題（${review.length} 題）</h4><button type="button" class="secondary" data-practice-action="review" ${review.length ? '' : 'disabled'}>重做待溫錯題（最多 10 題）</button></div>
+      <div class="rm-list">${reviewHtml}</div>${review.length > 50 ? '<p class="small-note">只顯示首 50 題。</p>' : ''}
+    </div>
+    <div class="rm-section">
+      <div class="rm-head"><h4>我標記的題目（${marked.length} 題）</h4><button type="button" class="secondary" data-practice-action="marked" ${marked.length ? '' : 'disabled'}>只做標記題目（最多 10 題）</button></div>
+      <div class="rm-list">${markedHtml}</div>${marked.length > 50 ? '<p class="small-note">只顯示首 50 題。</p>' : ''}
+    </div>`;
+  }
+  function renderRecentScoresChart() {
+    const el = $('recent-scores-chart');
+    if (!el) return;
+    const items = [...state.history].slice(-24).map(h => {
+      const full = h.mode === 'mock' ? (Number(h.fullScore) || Number(h.count) || 36) : (Number(h.count) || 0);
+      const pct = full > 0 ? Math.round(((Number(h.correct) || 0) / full) * 100) : 0;
+      const d = new Date(h.ts);
+      const date = Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}/${d.getDate()}`;
+      return { pct: Math.max(0, Math.min(100, pct)), label: `${h.correct || 0}/${full}`, date, kind: h.mode === 'mock' ? '模擬卷' : '練習' };
+    });
+    if (!items.length) { el.innerHTML = '<div class="score-chart-empty">未有測驗分數紀錄。</div>'; return; }
+    el.innerHTML = items.map(x => `<div class="score-col${x.pct < 60 ? ' low' : ''}" title="${escapeHtml(`${x.date} · ${x.kind} ${x.label} · ${x.pct}%`)}"><div class="score-bar-label">${x.pct}%</div><div class="score-bar" style="height:${Math.max(4, x.pct)}%"></div><div class="score-bar-label">${escapeHtml(x.date)}</div></div>`).join('');
+  }
+  function startStatsPractice(pool) {
+    if (!pool || !pool.length) {
+      alert('此範圍暫時沒有符合目前語言篩選的題目。');
+      return;
+    }
+    state.scope = 'all';
+    document.querySelectorAll('#scope-pills .choice-pill').forEach(b => b.classList.toggle('active', b.dataset.scope === 'all'));
+    startQuiz(pool, { limit: Math.min(10, pool.length) });
+  }
+  function statsLangPool(filterFn) {
+    const lang = $('f-lang').value || 'ZH';
+    return DATA.filter(q => (lang === 'BOTH' || q.lang === lang) && filterFn(q));
+  }
+  function practiceByChapter(ch) { startStatsPractice(statsLangPool(q => String(q.ch) === String(ch))); }
+  function practiceBySkill(skill) { startStatsPractice(statsLangPool(q => skillLabel(q) === skill)); }
+  function practiceReviewOrMarked(kind) { startStatsPractice(statsLangPool(q => kind === 'review' ? isInReview(q) : isMarked(q))); }
+
   function renderDataScreen() {
     const s = totalStats();
     $('data-acc').textContent = s.accuracy + '%';
@@ -1136,7 +1335,8 @@
     $('data-time').textContent = formatDuration(state.totalTimeSec);
     $('data-completions').textContent = String(state.completions);
     const cls = classOf(state.profile);
-    $('data-student-line').textContent = `學生：${state.profile}　班別：${cls || '未設定'}`;
+    const dataStudentNo = getStudentNoForProfile(state.profile);
+    $('data-student-line').textContent = `學生：${state.profile}　班別：${cls || '未設定'}${dataStudentNo ? `　學生編號：${dataStudentNo}` : ''}`;
 
     // mock reports table
     const chMeta = mockChapterList('BOTH');
@@ -1173,14 +1373,12 @@
     }
     $('strength-weakness').innerHTML = swBox('課次', bd.chapters) + '<div style="height:14px"></div>' + swBox('技巧', bd.skills);
 
-    // charts
-    $('charts').innerHTML = `
-      <div class="chart-group"><h4>課次正確率</h4>${renderBars(bd.chapters, (a, b) => {
-        const na = parseInt(a.label.replace(/[^0-9]/g, ''), 10) || 0;
-        const nb = parseInt(b.label.replace(/[^0-9]/g, ''), 10) || 0;
-        return na - nb;
-      })}</div>
-      <div class="chart-group"><h4>技巧正確率</h4>${renderBars(bd.skills, (a, b) => b.attempts - a.attempts)}</div>`;
+    // enhanced statistics (coverage / performance / review / recent scores)
+    renderCoverage();
+    renderChapterPerformance();
+    renderSkillPerformance();
+    renderReviewMarked();
+    renderRecentScoresChart();
 
     // history
     const hist = [...state.history].reverse().slice(0, 60);
@@ -1447,6 +1645,14 @@
       showScreen('data');
     });
     $('btn-data-back').addEventListener('click', goHome);
+    $('screen-data').addEventListener('click', e => {
+      const chBtn = e.target.closest('button[data-practice-ch]');
+      if (chBtn) { practiceByChapter(chBtn.dataset.practiceCh); return; }
+      const skillBtn = e.target.closest('button[data-practice-skill]');
+      if (skillBtn) { practiceBySkill(skillBtn.dataset.practiceSkill); return; }
+      const actBtn = e.target.closest('button[data-practice-action]');
+      if (actBtn) { practiceReviewOrMarked(actBtn.dataset.practiceAction); return; }
+    });
     $('btn-open-teacher').addEventListener('click', () => {
       if (!isWhitelisted(currentAccountEmail)) return;
       renderTeacherScreen();
