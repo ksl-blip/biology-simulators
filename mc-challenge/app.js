@@ -18,6 +18,7 @@
     session: 'aristo_mc_session_v1',
     whitelist: 'aristo_mc_teacher_whitelist_v1',
     loginAllowlist: 'aristo_mc_login_allowlist_v1',
+    loginAllowSeeded: 'aristo_mc_login_allowlist_seeded_v2',
   };
 
   const state = {
@@ -1524,7 +1525,32 @@
   // ---------- student registration / session ----------
   const DEFAULT_WHITELIST = ['ksl@fss.edu.hk'];
   const ADMIN_EMAILS = ['ksl@fss.edu.hk'];
-  const DEFAULT_LOGIN_ALLOW = [{ email: 'ksl@fss.edu.hk', class: '', zhName: '鄺劭良', enName: 'Kwong Siu Leung Kenny' }];
+  const DEFAULT_LOGIN_ALLOW = [
+    { email: 'ksl@fss.edu.hk', zhName: '鄺劭良', enName: 'Kwong Siu Leung Kenny' },
+    { email: '233429@fss.edu.hk', zhName: '陳歡璽' },
+    { email: '211314@fss.edu.hk', zhName: '張琪穎' },
+    { email: '211417@fss.edu.hk', zhName: '黎耀榮' },
+    { email: '211122@fss.edu.hk', zhName: '李光城' },
+    { email: '211123@fss.edu.hk', zhName: '李梓軒' },
+    { email: '211125@fss.edu.hk', zhName: '劉峻銘' },
+    { email: '211223@fss.edu.hk', zhName: '麥彬葉' },
+    { email: '211101@fss.edu.hk', zhName: '陳安蕎' },
+    { email: '233401@fss.edu.hk', zhName: '陳奕君' },
+    { email: '211103@fss.edu.hk', zhName: '霍詠蕎' },
+    { email: '211406@fss.edu.hk', zhName: '林楚燕' },
+    { email: '211108@fss.edu.hk', zhName: '李昕穎' },
+    { email: '211305@fss.edu.hk', zhName: '李瑜晴' },
+    { email: '211307@fss.edu.hk', zhName: '吳旻瑄' },
+    { email: '211210@fss.edu.hk', zhName: '柯卓言' },
+    { email: '233402@fss.edu.hk', zhName: '施雅惠' },
+    { email: '211410@fss.edu.hk', zhName: '蔡梓滢' },
+    { email: '233129@fss.edu.hk', zhName: '尹雅慧' },
+    { email: '211215@fss.edu.hk', zhName: '蔡俊森' },
+    { email: '211318@fss.edu.hk', zhName: '莊庭滐' },
+    { email: '211120@fss.edu.hk', zhName: '林鈞澔' },
+    { email: '211121@fss.edu.hk', zhName: '李浚旻' },
+    { email: '211327@fss.edu.hk', zhName: '董逸康' },
+  ];
   let currentAccountEmail = '';
   function normalizeEmail(v) { return String(v || '').trim().toLowerCase(); }
   function loadAccounts() {
@@ -1590,13 +1616,31 @@
       }
     }
     let list = [...map.values()];
+    let changed = !Array.isArray(raw);
+    const seeded = safeGet(STORAGE.loginAllowSeeded, '') === '2';
+    if (!seeded) {
+      for (const def of DEFAULT_LOGIN_ALLOW) {
+        if (!list.some(x => x.email === normalizeEmail(def.email))) {
+          list.push({
+            email: normalizeEmail(def.email),
+            class: String(def.class || '').trim().slice(0, 20),
+            zhName: String(def.zhName || '').trim().slice(0, 40),
+            enName: String(def.enName || '').trim().slice(0, 80),
+            createdAt: Date.now(),
+          });
+          changed = true;
+        }
+      }
+      safeSet(STORAGE.loginAllowSeeded, '2');
+    }
     for (const admin of ADMIN_EMAILS) {
       if (!list.some(x => x.email === admin)) {
         const def = DEFAULT_LOGIN_ALLOW.find(x => x.email === admin) || { email: admin, class: '', zhName: '', enName: '' };
-        list.unshift({ ...def, createdAt: Date.now() });
+        list.unshift({ ...def, class: '', createdAt: Date.now() });
+        changed = true;
       }
     }
-    if (!Array.isArray(raw) || list.length !== raw.length) saveLoginAllowlist(list);
+    if (changed || !Array.isArray(raw) || list.length !== raw.length) saveLoginAllowlist(list);
     return list;
   }
   function saveLoginAllowlist(list) {
@@ -1926,9 +1970,15 @@
     const email = normalizeEmail(parts[0]);
     if (!email) return null;
     let cls = '', zh = '', en = '';
-    if (parts.length >= 4) { cls = parts[1]; zh = parts[2]; en = parts[3]; }
-    else if (parts.length === 3) { zh = parts[1]; en = parts[2]; }
-    else if (parts.length === 2) { zh = parts[1]; }
+    if (parts.length <= 2) {
+      const name = parts[1] || '';
+      if (/[\u4e00-\u9fff]/.test(name)) zh = name;
+      else en = name;
+    } else if (parts.length === 3) {
+      zh = parts[1]; en = parts[2];
+    } else {
+      cls = parts[1]; zh = parts[2]; en = parts[3];
+    }
     return { email, class: cls, zhName: zh, enName: en };
   }
   function renderLoginAllowlistUI() {

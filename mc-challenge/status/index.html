@@ -110,7 +110,7 @@
         <li><span class="dot done">✓</span><div><strong>圖片補回</strong>：用同頁上方圖形、上一頁／下一頁群組圖、全題圖片區塊、向量圖群組及針對性裁切，三輪共補回 209 題；現時 1,789／1,789（100%）。</div></li>
         <li><span class="dot done">✓</span><div><strong>自選課題模式</strong>：模擬卷改以章號（第 1–43 章）分課題，選單顯示課題名及題數；少於 36 題時用該課全部題目。</div></li>
         <li><span class="dot done">✓</span><div><strong>題解生成</strong>：5,166 題解題以 DeepSeek API 分批生成，按題目語言檢查（繁中／English），寫入 <code>explanations.js</code> 並自動填入 Google Sheet 空白解題欄。</div></li>
-        <li><span class="dot done">✓</span><div><strong>學校 Google 登入＋可登入名單</strong>：只容許系統名單內 @fss.edu.hk 電郵登入；老師後台可加入「電郵,班別,中文姓名,English Name」；學生登入後資料庫自動顯示姓名、學生編號（電郵首六個數字）及班別（未答題亦顯示）。</div></li>
+        <li><span class="dot done">✓</span><div><strong>學校 Google 登入＋可登入名單</strong>：只容許系統名單內 @fss.edu.hk 電郵登入；預設已內置 23 位學生及 ksl 管理員；老師後台每行只需輸入「電郵,姓名」；登入後資料庫自動顯示姓名、學生編號（電郵首六個數字）及班別（未答題亦顯示）。</div></li>
         <li><span class="dot done">✓</span><div><strong>整體數據排除</strong>：老師後台的全班統計及逐題分佈已排除老師白名單帳戶及預設「同學」示範資料。</div></li>
         <li><span class="dot todo">…</span><div><strong>待辦</strong>：真正跨裝置 Google 登入／老師後台（登記暫時只存本機，不驗證電郵擁有權）；人手抽查少量自動裁切圖片及 AI 題解。</div></li>
       </ul>
@@ -166,6 +166,7 @@
       <div class="log-item"><span class="log-date">2026-12-26</span> · 改用學校 Google 帳戶直接登入（@fss.edu.hk）：Google Identity Services ID token，自動取中文姓名／English Name；未登出保持登入</div>
       <div class="log-item"><span class="log-date">2026-12-26</span> · 加入「可登入名單」：只容許名單內電郵登入；學生登入後自動以名單姓名／班別顯示於老師後台資料庫</div>
       <div class="log-item"><span class="log-date">2026-12-26</span> · 老師後台資料庫及學生主頁新增「學生編號」（電郵地址首六個數字）</div>
+      <div class="log-item"><span class="log-date">2026-12-26</span> · 預設可登入名單加入 23 位學生（電郵＋中文姓名）；老師後台輸入格式簡化為「電郵,姓名」</div>
       <div class="log-item"><span class="log-date">2026-12-21</span> · 合併 #31–#35：v2/v3 功能、Google Sheet 即時同步、批次圖片、QA 清理</div>
       <div class="log-item"><span class="log-date">2026-12-19～20</span> · 完成 Aristo 5,166 題題庫及本地 MC Challenge v1</div>
     </section>

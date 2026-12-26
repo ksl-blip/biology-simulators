@@ -319,8 +319,8 @@
         </div>
         <div class="card">
           <h3 class="section-title">可登入名單（只容許名單內電郵登入）</h3>
-          <p class="small-note">只接受 <code>@fss.edu.hk</code> 電郵。每行格式：<code>電郵,班別,中文姓名,English Name</code>（例如 <code>chanmt@fss.edu.hk,2A,陳大文,Chan Tai Man</code>；班別可留空；亦可只填電郵，姓名會用 Google 個人檔案）。登入後系統會自動用名單姓名建立及顯示學生資料。</p>
-          <textarea id="login-allow-input" rows="3" placeholder="chanmt@fss.edu.hk,2A,陳大文,Chan Tai Man&#10;leemm@fss.edu.hk,2A,李小明,Lee Siu Ming"></textarea>
+          <p class="small-note">只接受 <code>@fss.edu.hk</code> 電郵。每行格式：<code>電郵,姓名</code>（例如 <code>233429@fss.edu.hk,陳歡璽</code>）；亦可只填電郵，姓名會用 Google 個人檔案。只容許名單內電郵登入；登入後系統會自動顯示學生姓名、學生編號（電郵首六個數字）及班別。</p>
+          <textarea id="login-allow-input" rows="3" placeholder="233429@fss.edu.hk,陳歡璽&#10;211314@fss.edu.hk,張琪穎"></textarea>
           <div class="start-actions">
             <button id="btn-add-login-allow" class="primary" type="button">加入可登入名單</button>
           </div>
