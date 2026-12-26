@@ -289,11 +289,28 @@
           <div id="strength-weakness"></div>
         </div>
         <div class="card">
-          <h3 class="section-title">統計圖</h3>
-          <div id="charts"></div>
+          <h3 class="section-title">完成比率</h3>
+          <p class="small-note">中英版本視為同一題；任何模式（練習或模擬卷）答過的題目均計入完成率。全題庫共 <span id="coverage-total">—</span> 題。</p>
+          <div id="coverage-report"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">各章節表現（可點擊練習）</h3>
+          <p class="small-note">按累計練習作答計算正確率（作答次數少的項目僅供參考）；紅／橙代表低於 60%。撳「練習」即出該章節最多 10 題（使用目前語言篩選）。</p>
+          <div id="chapter-performance" class="perf-list"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">各技巧表現（可點擊練習）</h3>
+          <p class="small-note">按累計練習作答計算正確率；撳「練習」即出該技巧最多 10 題（使用目前語言篩選）。</p>
+          <div id="skill-performance" class="perf-list"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">待溫錯題與我的標記</h3>
+          <p class="small-note">系統會優先重現待溫錯題；連續答對兩次會自動移出待溫。以下列出需要跟進的題目，可一鍵重做（最多 10 題）。</p>
+          <div id="review-marked"></div>
         </div>
         <div class="card">
           <h3 class="section-title">每次測驗紀錄</h3>
+          <div id="recent-scores-chart" class="recent-scores"></div>
           <div id="history-list"></div>
         </div>
       </section>
