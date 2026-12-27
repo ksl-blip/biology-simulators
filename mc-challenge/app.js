@@ -705,6 +705,31 @@
     btn.disabled = false;
   }
 
+  function isImageOptionPlaceholderText(text) {
+    const s = String(text == null ? '' : text).trim();
+    if (!s) return true;
+    if (/\[(?:圖片選項?|圖片|image|img)[^\]]*\]/i.test(s)) return true;
+    if (/^(?:\[[^\]]*\]\s*)+$/.test(s)) return true;
+    return false;
+  }
+  function isPlaceholderOptionText(text, letter) {
+    const s = String(text == null ? '' : text).trim();
+    if (!s) return true;
+    if (isImageOptionPlaceholderText(s)) return true;
+    if (letter && s === letter) return true;
+    return false;
+  }
+  function optionTextForDisplay(q, letter) {
+    const raw = String((q && q.options && q.options[letter]) || '').trim();
+    if (isPlaceholderOptionText(raw, letter)) return '';
+    return raw.replace('[圖片選項]', '圖片選項');
+  }
+  function answerTextForDisplay(q) {
+    const raw = String((q && (q.answerText || (q.options && q.options[q.answer]))) || '').trim();
+    const optRaw = q && q.answer ? String((q.options && q.options[q.answer]) || '').trim() : '';
+    if (isPlaceholderOptionText(raw, q && q.answer) || isPlaceholderOptionText(optRaw, q && q.answer)) return '';
+    return raw.replace('[圖片選項]', '圖片選項');
+  }
   function renderQuestion() {
     const q = state.questions[state.idx];
     if (!q) { if (state.mode === 'mock') finishMock('complete'); else showResult(); return; }
@@ -730,7 +755,8 @@
     if (q.version) chips.push(q.version);
     if (q.skill) chips.push(q.skill);
     if (q.tag) chips.push(q.tag);
-    $('q-meta').innerHTML = chips.map(c => {
+    const idChip = `<span class="meta-chip q-id-chip" title="發現錯誤時請提供此題目編號">題目編號：${escapeHtml(q.id)}</span>`;
+    $('q-meta').innerHTML = idChip + chips.map(c => {
       const diffCls = ['易', '中', '難'].includes(c) ? ` diff-${c}` : '';
       return `<span class="meta-chip${diffCls}">${escapeHtml(c)}</span>`;
     }).join('');
@@ -785,15 +811,19 @@
     const optBox = $('q-options');
     optBox.innerHTML = '';
     ['A', 'B', 'C', 'D'].forEach(letter => {
-      const raw = String((q.options && q.options[letter]) || '');
-      let display = raw;
-      if (!display || display.includes('[圖片選項]') || display === '[圖片]') display = '🖼️ 圖片選項（圖片待補）';
+      const display = optionTextForDisplay(q, letter);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'option-btn';
       btn.dataset.letter = letter;
       if (isMock && state.selected === letter) btn.classList.add('selected');
-      btn.innerHTML = `<span class="option-letter">${letter}</span><span class="option-text">${escapeHtml(display)}</span>`;
+      if (display) {
+        btn.innerHTML = `<span class="option-letter">${letter}</span><span class="option-text">${escapeHtml(display)}</span>`;
+      } else {
+        btn.classList.add('option-image-only');
+        btn.innerHTML = `<span class="option-letter">${letter}</span>`;
+        btn.setAttribute('aria-label', `選項 ${letter}`);
+      }
       if (isMock) btn.addEventListener('click', () => selectMockOption(letter));
       else btn.addEventListener('click', () => submitAnswer(letter, false));
       optBox.appendChild(btn);
@@ -876,12 +906,13 @@
     const fb = $('feedback');
     fb.className = 'feedback ' + (isCorrect ? 'good' : 'bad');
     const head = timedOut ? '⏱ 超時！' : isCorrect ? `✅ 答啱！+${Number(q.points) || 100} 分` : '❌ 答錯咗';
-    const ansText = String(q.answerText || (q.options && q.options[q.answer]) || '').replace('[圖片選項]', '圖片選項');
-    const yourText = letter ? `${letter} — ${String((q.options && q.options[letter]) || '').replace('[圖片選項]', '圖片選項')}` : '（未作答）';
+    const ansText = answerTextForDisplay(q);
+    const yourDisp = letter ? optionTextForDisplay(q, letter) : '';
+    const yourText = letter ? (yourDisp ? `${letter} — ${yourDisp}` : letter) : '（未作答）';
     const expl = String(q.explanation || '').trim();
     fb.innerHTML = `
       <div class="feedback-head">${head}</div>
-      <div class="feedback-answer">正解：<strong>${escapeHtml(q.answer)}</strong> — ${escapeHtml(ansText)}${letter && !isCorrect ? `<br>你揀咗：${escapeHtml(yourText)}` : ''}</div>
+      <div class="feedback-answer">正解：<strong>${escapeHtml(q.answer)}</strong>${ansText ? ` — ${escapeHtml(ansText)}` : ''}${letter && !isCorrect ? `<br>你揀咗：${escapeHtml(yourText)}` : ''}</div>
       ${expl ? `<div class="feedback-explain">${escapeHtml(expl)}</div>` : ''}
     `;
     fb.classList.remove('hidden');
@@ -908,7 +939,7 @@
     state.answered = true;
     state.answers.push({
       id: q.id, lang: q.lang, question: cleanStem(q.question), options: q.options,
-      answer: q.answer, answerText: q.answerText, explanation: q.explanation || '',
+      answer: q.answer, answerText: answerTextForDisplay(q), explanation: q.explanation || '',
       your: '略過（圖片待補）', correct: false, timedOut: false, skipped: true, q,
     });
     nextQuestion();
@@ -931,11 +962,12 @@
       const q = state.questions[i];
       const letter = state.mockSelections[i] || null;
       const isCorrect = !!letter && letter === q.answer;
-      const ansText = String(q.answerText || (q.options && q.options[q.answer]) || '').replace('[圖片選項]', '圖片選項');
+      const ansText = answerTextForDisplay(q);
+      const yourDisp = letter ? optionTextForDisplay(q, letter) : '';
       entries.push({
         id: q.id, lang: q.lang, question: cleanStem(q.question), options: q.options,
         answer: q.answer, answerText: ansText, explanation: String(q.explanation || '').trim(),
-        your: letter ? `${letter} — ${String((q.options && q.options[letter]) || '').replace('[圖片選項]', '圖片選項')}` : (reason === 'timeout' ? '⏱ 逾時未作答' : '未作答'),
+        your: letter ? (yourDisp ? `${letter} — ${yourDisp}` : letter) : (reason === 'timeout' ? '⏱ 逾時未作答' : '未作答'),
         correct: isCorrect, timedOut: false, skipped: !letter, q,
       });
     }
@@ -1057,11 +1089,11 @@
 
     const review = state.answers.filter(a => !a.correct).slice(0, 120);
     $('review-list').innerHTML = review.length ? review.map(a => {
-      const ansTxt = String(a.answerText || (a.options && a.options[a.answer]) || '').replace('[圖片選項]', '圖片選項');
+      const ansTxt = answerTextForDisplay(a.q || { answer: a.answer, answerText: a.answerText, options: a.options });
       return `<div class="review-card">
         <h4>${a.skipped ? '未作答' : a.timedOut ? '超時' : '答錯'} · ${escapeHtml(a.id)}</h4>
         <p>${escapeHtml(a.question)}</p>
-        <p class="ans">正解：${escapeHtml(a.answer)} — ${escapeHtml(ansTxt)}</p>
+        <p class="ans">正解：${escapeHtml(a.answer)}${ansTxt ? ` — ${escapeHtml(ansTxt)}` : ''}</p>
         <p class="your">你：${escapeHtml(a.your)}</p>
         ${a.explanation ? `<p>${escapeHtml(a.explanation)}</p>` : ''}
       </div>`;
@@ -1285,7 +1317,7 @@
       const wrong = Number(x.rec.wrong) || Math.max(0, (Number(x.rec.attempts) || 0) - (Number(x.rec.correct) || 0));
       const qNo = x.q.questionNo ? `第 ${x.q.questionNo} 題` : x.q.id;
       const stem = cleanStem(x.q.question || '').slice(0, 90);
-      return `<div class="rm-item"><div class="rm-main"><div class="rm-title">${escapeHtml(qNo)} · ${escapeHtml(chapterLabel(x.q))}</div><div class="rm-stem">${escapeHtml(stem)}${stem.length >= 90 ? '…' : ''}</div></div><div class="rm-count">${kind === 'review' ? `待溫 · 錯 ${wrong} 次` : '★ 已標記'}</div></div>`;
+      return `<div class="rm-item"><div class="rm-main"><div class="rm-title">${escapeHtml(qNo)} · ${escapeHtml(chapterLabel(x.q))} · ${escapeHtml(x.q.id)}</div><div class="rm-stem">${escapeHtml(stem)}${stem.length >= 90 ? '…' : ''}</div></div><div class="rm-count">${kind === 'review' ? `待溫 · 錯 ${wrong} 次` : '★ 已標記'}</div></div>`;
     };
     const reviewHtml = review.slice(0, 50).map(x => item(x, 'review')).join('') || '<div class="rm-empty">沒有待溫錯題，保持得不錯！</div>';
     const markedHtml = marked.slice(0, 50).map(x => item(x, 'marked')).join('') || '<div class="rm-empty">未有任何標記題目。</div>';
@@ -2280,6 +2312,7 @@
       profileSummary,
       parseGoogleCredential,
       handleGoogleCredential,
+      renderQuestion,
     };
   }
 
