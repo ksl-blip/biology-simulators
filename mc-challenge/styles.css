@@ -214,6 +214,10 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
 .meta-chip.diff-易 { background: #e5f6ea; color: #166534; }
 .meta-chip.diff-中 { background: #fff3dc; color: #9a5a06; }
 .meta-chip.diff-難 { background: #fdecec; color: #991b1b; }
+.meta-chip.q-id-chip {
+  background: #eef2ff; color: #3730a3; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  user-select: text; -webkit-user-select: text;
+}
 .group-box, .table-box {
   background: #f6faf8; border: 1px solid var(--line); border-left: 4px solid #2dd4bf;
   border-radius: 10px; padding: 11px 13px; margin-bottom: 13px; font-size: 0.9rem; white-space: pre-wrap;
@@ -238,6 +242,8 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none !important;
   background: #e9f2ef; color: var(--brand-dark); font-weight: 800; font-size: 0.88rem;
 }
 .option-text { flex: 1; padding-top: 2px; }
+.option-btn.option-image-only { align-items: center; padding: 8px 14px; }
+.option-btn.option-image-only .option-letter { width: 30px; height: 30px; }
 .option-btn.selected { border-color: #0f766e; background: #ecfbf7; }
 .option-btn.correct { border-color: var(--good); background: var(--good-soft); }
 .option-btn.correct .option-letter { background: var(--good); color: #fff; }
