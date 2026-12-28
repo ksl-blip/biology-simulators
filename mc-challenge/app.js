@@ -4,6 +4,7 @@
   let DATA = Array.isArray(window.MC_QUESTIONS) ? window.MC_QUESTIONS : [];
   let DATA_MAP = new Map();
   const $ = (id) => document.getElementById(id);
+  const ASSET_VERSION = '20261228a';
 
   const STORAGE = {
     profiles: 'aristo_mc_profiles_v3',
@@ -275,7 +276,7 @@
       if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=1200`;
       return s;
     }
-    return 'images/' + encodeURIComponent(s);
+    return 'images/' + encodeURIComponent(s) + '?v=' + ASSET_VERSION;
   }
 
   // ---------- Google Sheet live sync ----------
