@@ -4,7 +4,7 @@
   let DATA = Array.isArray(window.MC_QUESTIONS) ? window.MC_QUESTIONS : [];
   let DATA_MAP = new Map();
   const $ = (id) => document.getElementById(id);
-  const ASSET_VERSION = '20261228d';
+  const ASSET_VERSION = '20261228e';
 
   const STORAGE = {
     profiles: 'aristo_mc_profiles_v3',
