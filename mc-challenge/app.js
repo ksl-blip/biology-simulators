@@ -772,7 +772,10 @@
     const missingBox = $('image-missing');
     const skipBtn = $('btn-skip');
     let imgs = Array.isArray(q.images) ? q.images.filter(Boolean) : [];
-    if (!imgs.length && q.hasImage) imgs = [`ARISTO-${q.lang}-${q.id}.webp`];
+    if (!imgs.length && q.hasImage) {
+      const set = window.MC_OPTION_IMAGE_SETS && window.MC_OPTION_IMAGE_SETS[keyOf(q)];
+      imgs = Array.isArray(set) && set.length ? set.slice() : [`ARISTO-${q.lang}-${q.id}.webp`];
+    }
     imgBox.innerHTML = '';
     if (imgs.length) {
       imgBox.classList.remove('hidden');
