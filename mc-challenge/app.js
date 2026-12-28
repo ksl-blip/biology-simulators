@@ -4,7 +4,7 @@
   let DATA = Array.isArray(window.MC_QUESTIONS) ? window.MC_QUESTIONS : [];
   let DATA_MAP = new Map();
   const $ = (id) => document.getElementById(id);
-  const ASSET_VERSION = '20261228a';
+  const ASSET_VERSION = '20261228c';
 
   const STORAGE = {
     profiles: 'aristo_mc_profiles_v3',
@@ -772,10 +772,14 @@
     const imgBox = $('q-images');
     const missingBox = $('image-missing');
     const skipBtn = $('btn-skip');
-    let imgs = Array.isArray(q.images) ? q.images.filter(Boolean) : [];
-    if (!imgs.length && q.hasImage) {
-      const set = window.MC_OPTION_IMAGE_SETS && window.MC_OPTION_IMAGE_SETS[keyOf(q)];
-      imgs = Array.isArray(set) && set.length ? set.slice() : [`ARISTO-${q.lang}-${q.id}.webp`];
+    const imgKey = keyOf(q);
+    const hideImg = !!(window.MC_HIDE_IMAGE && window.MC_HIDE_IMAGE[imgKey]);
+    const hasImageFlag = !!q.hasImage && !hideImg;
+    let imgs = (!hideImg && Array.isArray(q.images)) ? q.images.filter(Boolean) : [];
+    if (!imgs.length && !hideImg) {
+      const set = window.MC_OPTION_IMAGE_SETS && window.MC_OPTION_IMAGE_SETS[imgKey];
+      if (Array.isArray(set) && set.length) imgs = set.slice();
+      else if (hasImageFlag) imgs = [`ARISTO-${q.lang}-${q.id}.webp`];
     }
     imgBox.innerHTML = '';
     if (imgs.length) {
@@ -786,8 +790,8 @@
       const showMissing = () => {
         if (failed >= imgs.length) {
           imgBox.classList.add('hidden');
-          missingBox.classList.toggle('hidden', !q.hasImage);
-          skipBtn.classList.toggle('hidden', !q.hasImage);
+          missingBox.classList.toggle('hidden', !hasImageFlag);
+          skipBtn.classList.toggle('hidden', !hasImageFlag);
         }
       };
       imgs.forEach(name => {
@@ -804,8 +808,8 @@
       });
     } else {
       imgBox.classList.add('hidden');
-      missingBox.classList.toggle('hidden', !q.hasImage);
-      skipBtn.classList.toggle('hidden', !q.hasImage);
+      missingBox.classList.toggle('hidden', !hasImageFlag);
+      skipBtn.classList.toggle('hidden', !hasImageFlag);
     }
 
     const gd = String(q.groupData || '').trim();
